@@ -1,0 +1,107 @@
+{
+  "store": {
+    "name": "صلّوا عليه",
+    "tagline": "الجولة الأسبوعية",
+    "roundTitle": "جولة الجمعة 20 نوفمبر",
+    "currency": "صلاة على النبي ﷺ",
+    "totalPrayers": 484828,
+    "totalLovers": 176,
+    "loversLabel": "محب",
+    "sectionTitle": "العشرة الأوائل",
+    "footerTitle": "مبارك لجميع محبي صلّوا عليه",
+    "footerSubtitle": "ومزيداً من الصلاة على النبي ﷺ"
+  },
+  "dailyOffers": [],
+  "items": [
+    {
+      "id": "rank-1",
+      "rank": 1,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "يونس",
+      "price": 98380,
+      "availability": true
+    },
+    {
+      "id": "rank-2",
+      "rank": 2,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "اسماء",
+      "price": 91290,
+      "availability": true
+    },
+    {
+      "id": "rank-3",
+      "rank": 3,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "سهير",
+      "price": 37497,
+      "availability": true
+    },
+    {
+      "id": "rank-4",
+      "rank": 4,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "توتو",
+      "price": 37000,
+      "availability": true
+    },
+    {
+      "id": "rank-5",
+      "rank": 5,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "ايه",
+      "price": 30606,
+      "availability": true
+    },
+    {
+      "id": "rank-6",
+      "rank": 6,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "ماجده ابراهيم دسوقي",
+      "price": 29170,
+      "availability": true
+    },
+    {
+      "id": "rank-7",
+      "rank": 7,
+      "icon": "🇲🇦",
+      "country": "MA",
+      "title": "فاطمة من المغرب",
+      "price": 26651,
+      "availability": true
+    },
+    {
+      "id": "rank-8",
+      "rank": 8,
+      "icon": "🇹🇳",
+      "country": "TN",
+      "title": "امة الله",
+      "price": 16035,
+      "availability": true
+    },
+    {
+      "id": "rank-9",
+      "rank": 9,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "سلمان",
+      "price": 11108,
+      "availability": true
+    },
+    {
+      "id": "rank-10",
+      "rank": 10,
+      "icon": "🇪🇬",
+      "country": "EG",
+      "title": "سارة",
+      "price": 10008,
+      "availability": true
+    }
+  ]
+}
