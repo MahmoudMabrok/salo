@@ -4,7 +4,7 @@
   let appData = null;
 
   const els = {
-    storeName: document.getElementById("store-name"),
+    storeLogo: document.getElementById("store-logo"),
     storeTagline: document.getElementById("store-tagline"),
     roundTitle: document.getElementById("round-title"),
     totalPrayers: document.getElementById("total-prayers"),
@@ -17,8 +17,11 @@
     searchInput: document.getElementById("search-input"),
     grid: document.getElementById("leaderboard-grid"),
     emptyState: document.getElementById("empty-state"),
+    importJsonBtn: document.getElementById("import-json-btn"),
+    importJsonInput: document.getElementById("import-json-input"),
     exportPngBtn: document.getElementById("export-png-btn"),
     exportJsonBtn: document.getElementById("export-json-btn"),
+    statusBanner: document.getElementById("status-banner"),
   };
 
   function normalizeAvailability(value) {
@@ -89,8 +92,14 @@
 
   function renderHeader(store) {
     if (!store) return;
-    els.storeName.textContent = store.name || "صلّوا عليه";
-    els.storeTagline.textContent = store.tagline || "الجولة الأسبوعية";
+    const name = store.name || "صلّوا عليه";
+    const tagline = store.tagline || "الجولة الأسبوعية";
+    if (els.storeLogo) {
+      els.storeLogo.src = store.logo || "assets/app-icon.png";
+      els.storeLogo.alt = name;
+    }
+    document.title = `${name} — ${tagline}`;
+    els.storeTagline.textContent = tagline;
     els.roundTitle.textContent = store.roundTitle || "";
     els.totalPrayers.textContent = formatNumber(store.totalPrayers);
     els.prayersLabel.textContent = store.currency || "صلاة على النبي ﷺ";
@@ -173,27 +182,29 @@
     return off;
   }
 
-  async function preloadImages(items) {
+  async function preloadImages(items, logoSrc) {
     const map = new Map();
     const assetPaths = items
       .map((it) => it.icon)
       .filter((src) => typeof src === "string" && (src.startsWith("assets/") || src.startsWith("http")));
 
-    await Promise.all(
-      assetPaths.map(
-        (src) =>
-          new Promise((resolve) => {
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = () => {
-              map.set(src, removeWhiteBackdrop(img));
-              resolve();
-            };
-            img.onerror = () => resolve();
-            img.src = src;
-          })
-      )
-    );
+    const loadImg = (src, stripWhite) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          map.set(src, stripWhite ? removeWhiteBackdrop(img) : img);
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = src;
+      });
+
+    const tasks = assetPaths.map((src) => loadImg(src, true));
+    if (logoSrc) {
+      tasks.push(loadImg(logoSrc, false));
+    }
+    await Promise.all(tasks);
     return map;
   }
 
@@ -303,7 +314,8 @@
       await document.fonts.ready;
       const items = appData.items || [];
       const store = appData.store || {};
-      const imageMap = await preloadImages(items);
+      const logoSrc = store.logo || "assets/app-icon.png";
+      const imageMap = await preloadImages(items, logoSrc);
 
       const width = 1080;
       const rowsPerCol = Math.max(5, Math.ceil(items.length / 2));
@@ -336,34 +348,33 @@
       drawLantern(ctx, 110, 42);
       drawLantern(ctx, width - 110, 42);
 
-      // App Emblem
+      // App Emblem (Play Store icon or fallback)
       const embW = 148;
       const embH = 148;
       const embX = (width - embW) / 2;
       const embY = 44;
-      const embGrad = ctx.createLinearGradient(embX, embY, embX + embW, embY + embH);
-      embGrad.addColorStop(0, "#14723d");
-      embGrad.addColorStop(1, "#06381c");
-      ctx.fillStyle = embGrad;
-      roundRectPath(ctx, embX, embY, embW, embH, 32);
-      ctx.fill();
-      ctx.strokeStyle = "#f5ce5b";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // Crescent inside emblem
-      ctx.fillStyle = "#f6d365";
-      ctx.beginPath();
-      ctx.arc(width / 2, embY + 62, 34, 0.35 * Math.PI, 1.85 * Math.PI, false);
-      ctx.arc(width / 2 + 10, embY + 56, 26, 1.85 * Math.PI, 0.35 * Math.PI, true);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.font = "800 22px Cairo, sans-serif";
-      ctx.fillStyle = "#fff0a8";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(store.name || "صلّوا عليه", width / 2, embY + 118);
+      const logoImg = imageMap.get(logoSrc);
+      if (logoImg) {
+        ctx.save();
+        roundRectPath(ctx, embX, embY, embW, embH, 32);
+        ctx.clip();
+        ctx.drawImage(logoImg, embX, embY, embW, embH);
+        ctx.restore();
+        ctx.strokeStyle = "#f5ce5b";
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, embX, embY, embW, embH, 32);
+        ctx.stroke();
+      } else {
+        const embGrad = ctx.createLinearGradient(embX, embY, embX + embW, embY + embH);
+        embGrad.addColorStop(0, "#14723d");
+        embGrad.addColorStop(1, "#06381c");
+        ctx.fillStyle = embGrad;
+        roundRectPath(ctx, embX, embY, embW, embH, 32);
+        ctx.fill();
+        ctx.strokeStyle = "#f5ce5b";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
 
       // Main Title
       const titleGrad = ctx.createLinearGradient(0, 220, 0, 290);
@@ -603,6 +614,41 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function showStatus(message, isError = false) {
+    if (!els.statusBanner) return;
+    els.statusBanner.textContent = message;
+    els.statusBanner.classList.toggle("is-error", isError);
+    els.statusBanner.hidden = false;
+  }
+
+  function applyImportedData(parsed, sourceName = "JSON") {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)) {
+      showStatus("ملف JSON غير صالح: يجب أن يحتوي على مصفوفة items.", true);
+      return;
+    }
+    appData = {
+      store: parsed.store || appData?.store || {},
+      dailyOffers: Array.isArray(parsed.dailyOffers) ? parsed.dailyOffers : [],
+      items: parsed.items,
+    };
+    els.searchInput.value = "";
+    renderHeader(appData.store);
+    renderItems(appData.items, false);
+    showStatus(`تم استيراد ${sourceName} (${appData.items.length} عنصر) ومعاينته بنجاح.`);
+  }
+
+  async function handleJsonFile(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      applyImportedData(parsed, file.name);
+    } catch (err) {
+      showStatus("تعذر قراءة ملف JSON. تأكد من صحة التنسيق.", true);
+      console.error("JSON import error:", err);
+    }
+  }
+
   async function init() {
     try {
       const res = await fetch("./data.json", { cache: "no-store" });
@@ -617,6 +663,27 @@
     }
 
     els.searchInput.addEventListener("input", handleSearch);
+    els.importJsonBtn.addEventListener("click", () => els.importJsonInput.click());
+    els.importJsonInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      handleJsonFile(file);
+      e.target.value = "";
+    });
+
+    document.body.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      document.body.classList.add("is-dragover");
+    });
+    document.body.addEventListener("dragleave", () => {
+      document.body.classList.remove("is-dragover");
+    });
+    document.body.addEventListener("drop", (e) => {
+      e.preventDefault();
+      document.body.classList.remove("is-dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleJsonFile(file);
+    });
+
     els.exportPngBtn.addEventListener("click", exportPng);
     els.exportJsonBtn.addEventListener("click", exportJson);
   }

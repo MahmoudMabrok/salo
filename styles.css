@@ -114,24 +114,15 @@ body {
   box-shadow:
     0 10px 26px rgba(0, 0, 0, 0.45),
     0 0 22px rgba(245, 206, 91, 0.28);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
+  overflow: hidden;
   margin-bottom: 10px;
 }
 
-.emblem-svg {
-  width: 58px;
-  height: 50px;
-}
-
-.emblem-title {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--gold-light);
-  line-height: 1.1;
+.emblem-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 .main-title {
@@ -499,6 +490,30 @@ body {
   border: 1.5px solid var(--gold-main);
   background: rgba(4, 34, 17, 0.85);
   color: var(--gold-light);
+}
+
+.status-banner {
+  margin: 12px auto 0;
+  max-width: 460px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: rgba(11, 70, 35, 0.92);
+  border: 1px solid var(--gold-main);
+  color: var(--gold-light);
+}
+
+.status-banner.is-error {
+  background: rgba(115, 20, 20, 0.92);
+  border-color: #ff9a9a;
+  color: #ffe3e3;
+}
+
+body.is-dragover .poster-shell {
+  outline: 3px dashed var(--gold-light);
+  outline-offset: -10px;
 }
 
 /* Bottom Mosque Silhouette */
