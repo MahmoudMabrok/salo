@@ -318,10 +318,11 @@
       const imageMap = await preloadImages(items, logoSrc);
 
       const width = 1080;
-      const rowsPerCol = Math.max(5, Math.ceil(items.length / 2));
+      const singleCol = items.length <= 5;
+      const rowsPerCol = singleCol ? Math.max(1, items.length) : Math.ceil(items.length / 2);
       const rowHeight = 72;
       const rowGap = 14;
-      const gridHeight = rowsPerCol * rowHeight + (rowsPerCol - 1) * rowGap;
+      const gridHeight = rowsPerCol * rowHeight + Math.max(0, rowsPerCol - 1) * rowGap;
       const height = 760 + gridHeight + 250;
 
       const canvas = document.createElement("canvas");
@@ -383,6 +384,8 @@
       titleGrad.addColorStop(1, "#c58d1c");
       ctx.fillStyle = titleGrad;
       ctx.font = "900 72px Cairo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       ctx.fillText(store.tagline || "الجولة الأسبوعية", width / 2, 255);
 
       // Date Pill
@@ -489,10 +492,10 @@
       ctx.font = "900 34px Cairo, sans-serif";
       ctx.fillText(store.sectionTitle || "العشرة الأوائل", width / 2, secY + 32);
 
-      // 2-Column Leaderboard (1-5 right column, 6-10 left column)
+      // Leaderboard (single centered column if <= 5 items, otherwise 2 columns)
       const startY = 684;
-      const colW = 468;
-      const rightColX = width - 60 - colW;
+      const colW = singleCol ? 720 : 468;
+      const rightColX = singleCol ? (width - colW) / 2 : width - 60 - colW;
       const leftColX = 60;
 
       items.forEach((item, idx) => {
