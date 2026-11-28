@@ -1,0 +1,48 @@
+{
+  "template": "daily",
+  "date": "2026-11-27",
+  "dayTotal": 15076,
+  "weekTotal": 15076,
+  "allTimeTotal": 13204870,
+  "playerCount": 51,
+  "countryCount": 6,
+  "top3": [
+    {
+      "rank": 1,
+      "name": "أسماء",
+      "total": 6018
+    },
+    {
+      "rank": 2,
+      "name": "سهير",
+      "total": 2057
+    },
+    {
+      "rank": 3,
+      "name": "أمة الله",
+      "total": 1472
+    }
+  ],
+  "streaks": [
+    {
+      "name": "ياسمين",
+      "days": 4
+    },
+    {
+      "name": "علاء",
+      "days": 3
+    },
+    {
+      "name": "زهراء",
+      "days": 2
+    },
+    {
+      "name": "998499",
+      "days": 1
+    },
+    {
+      "name": "عبدالرحمن",
+      "days": 1
+    }
+  ]
+}
