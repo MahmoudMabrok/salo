@@ -63,7 +63,9 @@ Example:
 
 ## Template 2: Daily Stats, Top 3 Podium & Streaks (`daily`)
 
-Loads `daily-data.json` by default. Auto-selected whenever the JSON contains `"template": "daily"` or any of `dayTotal`, `top3`, or `streaks`.
+Loads `daily-data.json` by default. Auto-selected whenever the JSON contains `"template": "daily"` or any of `dayTotal`, `todaySalawat`, `top3`, `leaderboard`, `streaks`, or `topStreaks`.
+
+Both compact field names (`date`, `dayTotal`, `weekTotal`, `allTimeTotal`, `playerCount`, `countryCount`, `top3`, `streaks`) and Salo stats export field names (`updatedAt`, `todaySalawat`, `weekSalawat`, `allTimeSalawat`, `activePlayers`, `countriesCount`/`countries`, `leaderboard` with `nickname`/`score`, `topStreaks` with `nickname`/`roundStreak`) are supported.
 
 Top-level fields:
 - `template` (`string`, recommended `"daily"`): Explicitly selects Template 2.

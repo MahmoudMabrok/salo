@@ -108,10 +108,15 @@
       raw.dayTotal !== undefined ||
       raw.todayTotal !== undefined ||
       raw.dailyTotal !== undefined ||
+      raw.todaySalawat !== undefined ||
+      raw.weekSalawat !== undefined ||
+      raw.allTimeSalawat !== undefined ||
       Array.isArray(raw.top3) ||
       Array.isArray(raw.podium) ||
       Array.isArray(raw.streaks) ||
-      Array.isArray(raw.consecutiveDays)
+      Array.isArray(raw.consecutiveDays) ||
+      Array.isArray(raw.topStreaks) ||
+      Array.isArray(raw.leaderboard)
     );
   }
 
@@ -153,32 +158,43 @@
   function normalizeDailyData(raw) {
     if (!isDailyPayload(raw)) return null;
 
-    const date = raw.date || raw.day || raw.round || DEFAULT_DAILY_DATA.date;
+    const updatedDate =
+      typeof raw.updatedAt === "string" && raw.updatedAt.length >= 10
+        ? raw.updatedAt.slice(0, 10)
+        : "";
+    const date = raw.date || raw.day || updatedDate || raw.roundKey || raw.round || DEFAULT_DAILY_DATA.date;
     const rawTop3 = Array.isArray(raw.top3)
       ? raw.top3
       : Array.isArray(raw.podium)
         ? raw.podium
         : Array.isArray(raw.leaders)
           ? raw.leaders
-          : [];
+          : Array.isArray(raw.leaderboard)
+            ? raw.leaderboard
+            : [];
     const rawStreaks = Array.isArray(raw.streaks)
       ? raw.streaks
       : Array.isArray(raw.consecutiveDays)
         ? raw.consecutiveDays
-        : [];
-    const countryCount = raw.countryCount ?? raw.countriesCount ?? null;
+        : Array.isArray(raw.topStreaks)
+          ? raw.topStreaks
+          : [];
+    const countryCount =
+      raw.countryCount ??
+      raw.countriesCount ??
+      (Array.isArray(raw.countries) ? raw.countries.length : null);
 
     return {
       template: "daily",
       date,
       dateTitle: raw.dateTitle || formatDailyDateTitle(date),
-      dayTotal: raw.dayTotal ?? raw.todayTotal ?? raw.dailyTotal ?? 0,
+      dayTotal: raw.dayTotal ?? raw.todayTotal ?? raw.dailyTotal ?? raw.todaySalawat ?? 0,
       heroLabel: raw.heroLabel || DEFAULT_DAILY_DATA.heroLabel,
-      weekTotal: raw.weekTotal ?? raw.roundTotal ?? 0,
+      weekTotal: raw.weekTotal ?? raw.roundTotal ?? raw.weekSalawat ?? 0,
       weekLabel: raw.weekLabel || DEFAULT_DAILY_DATA.weekLabel,
-      allTimeTotal: raw.allTimeTotal ?? raw.grandTotal ?? 0,
+      allTimeTotal: raw.allTimeTotal ?? raw.grandTotal ?? raw.allTimeSalawat ?? 0,
       allTimeLabel: raw.allTimeLabel || DEFAULT_DAILY_DATA.allTimeLabel,
-      playerCount: raw.playerCount ?? raw.loversCount ?? 0,
+      playerCount: raw.playerCount ?? raw.loversCount ?? raw.activePlayers ?? 0,
       countryCount,
       loversLabel: raw.loversLabel || formatCountriesLabel(countryCount),
       podiumTitle: raw.podiumTitle || DEFAULT_DAILY_DATA.podiumTitle,
@@ -187,12 +203,12 @@
       logo: raw.logo || DEFAULT_DAILY_DATA.logo,
       top3: rawTop3.slice(0, 3).map((entry, idx) => ({
         rank: Number(entry.rank ?? idx + 1),
-        name: entry.name || entry.title || "",
+        name: entry.name || entry.nickname || entry.title || "",
         total: entry.total ?? entry.score ?? entry.price ?? 0,
       })),
       streaks: rawStreaks.map((entry) => ({
-        name: entry.name || entry.title || "",
-        days: Number(entry.days ?? entry.streak ?? entry.count ?? 0),
+        name: entry.name || entry.nickname || entry.title || "",
+        days: Number(entry.days ?? entry.roundStreak ?? entry.streak ?? entry.count ?? 0),
         daysText: entry.daysText || "",
       })),
     };
