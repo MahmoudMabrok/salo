@@ -1,108 +1,69 @@
 {
-  "store": {
-    "name": "صلّوا عليه",
-    "tagline": "الجولة الأسبوعية",
-    "roundTitle": "جولة الجمعة 20 نوفمبر",
-    "logo": "assets/app-icon.png",
-    "currency": "صلاة على النبي ﷺ",
-    "totalPrayers": 484828,
-    "totalLovers": 176,
-    "loversLabel": "محب",
-    "sectionTitle": "العشرة الأوائل",
-    "footerTitle": "مبارك لجميع محبي صلّوا عليه",
-    "footerSubtitle": "ومزيداً من الصلاة على النبي ﷺ"
-  },
-  "dailyOffers": [],
-  "items": [
+  "round": "2026-11-27",
+  "closedAt": "2026-11-27T17:11:48+02:00",
+  "roundTotal": 537026,
+  "playerCount": 176,
+  "top10Sum": 423162,
+  "top10": [
     {
-      "id": "rank-1",
       "rank": 1,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "يونس",
-      "price": 98380,
-      "availability": true
+      "name": "يونس",
+      "countryCode": "EG",
+      "total": 90534
     },
     {
-      "id": "rank-2",
       "rank": 2,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "اسماء",
-      "price": 91290,
-      "availability": true
+      "name": "سهير",
+      "countryCode": "EG",
+      "total": 69707
     },
     {
-      "id": "rank-3",
       "rank": 3,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "سهير",
-      "price": 37497,
-      "availability": true
+      "name": "ماجده ابراهيم دسوقي",
+      "countryCode": "EG",
+      "total": 49020
     },
     {
-      "id": "rank-4",
       "rank": 4,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "توتو",
-      "price": 37000,
-      "availability": true
+      "name": "اسماء",
+      "countryCode": "EG",
+      "total": 40473
     },
     {
-      "id": "rank-5",
       "rank": 5,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "ايه",
-      "price": 30606,
-      "availability": true
+      "name": "ايه",
+      "countryCode": "EG",
+      "total": 40467
     },
     {
-      "id": "rank-6",
       "rank": 6,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "ماجده ابراهيم دسوقي",
-      "price": 29170,
-      "availability": true
+      "name": "توتو",
+      "countryCode": "EG",
+      "total": 36068
     },
     {
-      "id": "rank-7",
       "rank": 7,
-      "icon": "🇲🇦",
-      "country": "MA",
-      "title": "فاطمة من المغرب",
-      "price": 26651,
-      "availability": true
+      "name": "امة الله",
+      "countryCode": "TN",
+      "total": 34311
     },
     {
-      "id": "rank-8",
       "rank": 8,
-      "icon": "🇹🇳",
-      "country": "TN",
-      "title": "امة الله",
-      "price": 16035,
-      "availability": true
+      "name": "ام احمد",
+      "countryCode": "EG",
+      "total": 28370
     },
     {
-      "id": "rank-9",
       "rank": 9,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "سلمان",
-      "price": 11108,
-      "availability": true
+      "name": "سلفيه وأ فتخر",
+      "countryCode": "EG",
+      "total": 19001
     },
     {
-      "id": "rank-10",
       "rank": 10,
-      "icon": "🇪🇬",
-      "country": "EG",
-      "title": "سارة",
-      "price": 10008,
-      "availability": true
+      "name": "رحمك الله ابى",
+      "countryCode": "EG",
+      "total": 15211
     }
   ]
 }

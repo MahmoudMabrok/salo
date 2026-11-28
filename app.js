@@ -2,6 +2,77 @@
   "use strict";
 
   let appData = null;
+  let rawData = null;
+
+  const DEFAULT_STORE = {
+    name: "صلّوا عليه",
+    tagline: "الجولة الأسبوعية",
+    logo: "assets/app-icon.png",
+    currency: "صلاة على النبي ﷺ",
+    loversLabel: "محب",
+    sectionTitle: "العشرة الأوائل",
+    footerTitle: "مبارك لجميع محبي صلّوا عليه",
+    footerSubtitle: "ومزيداً من الصلاة على النبي ﷺ",
+  };
+
+  function formatRoundTitle(roundStr) {
+    if (!roundStr) return "";
+    const d = new Date(`${roundStr}T12:00:00`);
+    if (Number.isNaN(d.getTime())) return roundStr;
+    const parts = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).formatToParts(d);
+    const weekday = parts.find((p) => p.type === "weekday")?.value || "";
+    const day = parts.find((p) => p.type === "day")?.value || "";
+    const month = parts.find((p) => p.type === "month")?.value || "";
+    return `جولة ${weekday} ${day} ${month}`.trim();
+  }
+
+  function countryCodeToEmoji(code) {
+    if (!code || typeof code !== "string" || code.length !== 2) return "";
+    return code
+      .toUpperCase()
+      .replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+  }
+
+  function normalizeData(raw) {
+    if (!raw || typeof raw !== "object") return null;
+
+    // Support user's round/top10 JSON format
+    if (Array.isArray(raw.top10)) {
+      return {
+        store: {
+          ...DEFAULT_STORE,
+          roundTitle: raw.roundTitle || formatRoundTitle(raw.round),
+          totalPrayers: raw.roundTotal ?? 0,
+          totalLovers: raw.playerCount ?? 0,
+        },
+        dailyOffers: [],
+        items: raw.top10.map((entry, idx) => ({
+          id: `rank-${entry.rank ?? idx + 1}`,
+          rank: entry.rank ?? idx + 1,
+          country: (entry.countryCode || "").toUpperCase(),
+          icon: countryCodeToEmoji(entry.countryCode),
+          title: entry.name || "",
+          price: entry.total ?? 0,
+          availability: entry.availability ?? true,
+        })),
+      };
+    }
+
+    // Support store/items schema
+    if (Array.isArray(raw.items)) {
+      return {
+        store: { ...DEFAULT_STORE, ...(raw.store || {}) },
+        dailyOffers: Array.isArray(raw.dailyOffers) ? raw.dailyOffers : [],
+        items: raw.items,
+      };
+    }
+
+    return null;
+  }
 
   const els = {
     storeLogo: document.getElementById("store-logo"),
@@ -253,6 +324,17 @@
       ctx.beginPath();
       ctx.arc(x + w / 2 + 2.8, y + h / 2, 3.3, 0, Math.PI * 2);
       ctx.fill();
+    } else if (country) {
+      const emoji = countryCodeToEmoji(country);
+      if (emoji) {
+        ctx.font = "26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(emoji, x + w / 2, y + h / 2 + 1);
+      } else {
+        ctx.fillStyle = "#145a32";
+        ctx.fillRect(x, y, w, h);
+      }
     } else {
       ctx.fillStyle = "#145a32";
       ctx.fillRect(x, y, w, h);
@@ -603,8 +685,9 @@
   }
 
   function exportJson() {
-    if (!appData) return;
-    const blob = new Blob([JSON.stringify(appData, null, 2) + "\n"], {
+    const payload = rawData || appData;
+    if (!payload) return;
+    const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], {
       type: "application/json;charset=utf-8",
     });
     const url = URL.createObjectURL(blob);
@@ -625,15 +708,13 @@
   }
 
   function applyImportedData(parsed, sourceName = "JSON") {
-    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)) {
-      showStatus("ملف JSON غير صالح: يجب أن يحتوي على مصفوفة items.", true);
+    const normalized = normalizeData(parsed);
+    if (!normalized) {
+      showStatus("ملف JSON غير صالح: يجب أن يحتوي على top10 أو items.", true);
       return;
     }
-    appData = {
-      store: parsed.store || appData?.store || {},
-      dailyOffers: Array.isArray(parsed.dailyOffers) ? parsed.dailyOffers : [],
-      items: parsed.items,
-    };
+    rawData = parsed;
+    appData = normalized;
     els.searchInput.value = "";
     renderHeader(appData.store);
     renderItems(appData.items, false);
@@ -656,7 +737,10 @@
     try {
       const res = await fetch("./data.json", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      appData = await res.json();
+      const parsed = await res.json();
+      rawData = parsed;
+      appData = normalizeData(parsed);
+      if (!appData) throw new Error("Invalid data.json format");
       renderHeader(appData.store);
       renderItems(appData.items || [], false);
     } catch (err) {
