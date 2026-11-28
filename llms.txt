@@ -1,0 +1,75 @@
+# صلّوا عليه — الجولة الأسبوعية (Salo Weekly Leaderboard)
+
+> Static Arabic (RTL) weekly leaderboard poster web app for **صلّوا عليه** hosted on GitHub Pages (`https://mahmoudmabrok.github.io/salo/`). It loads default round data from `data.json`, lets users paste or import custom JSON round payloads to preview the leaderboard live, and exports a high-resolution 1080px-wide PNG poster.
+
+## How to Use
+
+1. Open the live app at `https://mahmoudmabrok.github.io/salo/` (loads `data.json` automatically).
+2. Load or replace the leaderboard data using any of these methods:
+   - **لصق JSON** button: reads JSON directly from the clipboard (or opens a paste textarea with `Ctrl+Enter` / `Cmd+Enter` support if direct clipboard access is unavailable).
+   - **Global paste** (`Ctrl+V` / `Cmd+V`): pasting any text starting with `{` or `[` anywhere on the page imports it immediately.
+   - **استيراد JSON** button: select a `.json` file from disk.
+   - **Drag & Drop**: drop a `.json` file anywhere onto the page.
+3. Click **تصدير PNG** to download a 1080px-wide PNG poster (`prices-YYYY-MM-DD.png`). Layouts with 5 or fewer entries render in a single centered column; 6 or more entries render in two columns.
+
+## Supported JSON Schemas
+
+`normalizeData()` in `app.js` accepts two JSON formats. When generating data for a weekly round, prefer the **Primary `round` / `top10` format**.
+
+### 1. Primary `round` / `top10` Format (Recommended — matches `data.json`)
+
+Top-level fields:
+- `round` (`string`, `YYYY-MM-DD`): Round date, automatically formatted into an Arabic title (e.g., `"2026-11-27"` → `"جولة الجمعة 27 نوفمبر"`). Optional `roundTitle` (`string`) overrides this formatted title.
+- `closedAt` (`string`, optional): ISO-8601 timestamp when the round closed.
+- `roundTotal` (`number`): Total prayers in the round (displayed in the main stat card).
+- `playerCount` (`number`): Total participants (`محب`) in the round.
+- `top10Sum` (`number`, optional): Sum of the top entries' totals.
+- `top10` (`array`, required): Ordered list of leaderboard entries.
+
+Each entry in `top10`:
+- `rank` (`number`, optional): Position badge number (defaults to 1-based array index).
+- `name` (`string`): Participant display name.
+- `countryCode` (`string`): ISO 3166-1 alpha-2 country code (e.g., `"EG"`, `"MA"`, `"TN"`, `"SA"`). `"EG"`, `"MA"`, and `"TN"` render crisp custom vector flags; other valid 2-letter codes fall back to flag emojis.
+- `total` (`number`): Participant score.
+- `availability` (`boolean`, optional): Defaults to `true`; `false` dims the row.
+
+Example:
+
+```json
+{
+  "round": "2026-11-27",
+  "closedAt": "2026-11-27T17:11:48+02:00",
+  "roundTotal": 537026,
+  "playerCount": 176,
+  "top10Sum": 423162,
+  "top10": [
+    {
+      "rank": 1,
+      "name": "يونس",
+      "countryCode": "EG",
+      "total": 90534
+    },
+    {
+      "rank": 2,
+      "name": "امة الله",
+      "countryCode": "TN",
+      "total": 34311
+    }
+  ]
+}
+```
+
+### 2. Custom `store` / `items` Format (Optional)
+
+Use when overriding default branding, labels, or footer text:
+- `store` (`object`, optional): `name`, `tagline`, `roundTitle`, `logo`, `currency`, `totalPrayers`, `totalLovers`, `loversLabel`, `sectionTitle`, `footerTitle`, `footerSubtitle`.
+- `items` (`array`, required): Objects with `id`, `rank`, `country` (2-letter code), `icon` (emoji, asset path, or URL), `title`, `price`, `availability` (optional), and `unavailableText` (optional).
+
+## Key Resources
+
+- [Live Web App](https://mahmoudmabrok.github.io/salo/): Interactive leaderboard preview and PNG poster exporter.
+- [Current Round Data](https://mahmoudmabrok.github.io/salo/data.json): Live `data.json` loaded on page startup.
+- [Source Repository](https://github.com/MahmoudMabrok/salo): GitHub repository containing `index.html`, `app.js`, `styles.css`, `data.json`, and `llms.txt`.
+- [index.html](https://mahmoudmabrok.github.io/salo/index.html): Poster markup and action controls.
+- [app.js](https://mahmoudmabrok.github.io/salo/app.js): JSON normalization, clipboard/file import, DOM rendering, and Canvas 2D PNG export.
+- [styles.css](https://mahmoudmabrok.github.io/salo/styles.css): RTL green-and-gold theme styles.
