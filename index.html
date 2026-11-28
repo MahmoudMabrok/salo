@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="poster-shell">
@@ -118,28 +118,12 @@
         <span class="wing-line" aria-hidden="true"></span>
       </section>
 
-      <!-- Live Search Bar -->
-      <div class="search-bar-wrap">
-        <label for="search-input" class="sr-only">ابحث في قائمة العشرة الأوائل</label>
-        <div class="search-input-box">
-          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor" />
-          </svg>
-          <input
-            id="search-input"
-            type="search"
-            placeholder="ابحث بالاسم أو الترتيب..."
-            autocomplete="off"
-          />
-        </div>
-      </div>
-
       <!-- Leaderboard List -->
       <section id="leaderboard-grid" class="leaderboard-grid" aria-label="قائمة العشرة الأوائل">
         <!-- Populated dynamically by app.js -->
       </section>
 
-      <p id="empty-state" class="empty-state" hidden>لا توجد نتائج مطابقة للبحث.</p>
+      <p id="empty-state" class="empty-state" hidden>لا توجد بيانات للعرض.</p>
 
       <!-- Footer Congratulations Banner -->
       <footer class="footer-banner">
@@ -160,18 +144,32 @@
           </svg>
           <span>استيراد JSON</span>
         </button>
+        <button id="paste-json-btn" type="button" class="btn btn-outline">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z" fill="currentColor" />
+          </svg>
+          <span>لصق JSON</span>
+        </button>
         <button id="export-png-btn" type="button" class="btn btn-gold">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" fill="currentColor" />
           </svg>
           <span>تصدير PNG</span>
         </button>
-        <button id="export-json-btn" type="button" class="btn btn-outline">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z" fill="currentColor" />
-          </svg>
-          <span>تصدير JSON</span>
-        </button>
+      </div>
+      <div id="paste-panel" class="paste-panel" hidden>
+        <label for="paste-json-input" class="paste-label">الصق نص JSON هنا:</label>
+        <textarea
+          id="paste-json-input"
+          class="paste-textarea"
+          dir="ltr"
+          rows="6"
+          placeholder='{"round": "2026-11-27", "roundTotal": 537026, "playerCount": 176, "top10": [...]}'
+        ></textarea>
+        <div class="paste-actions">
+          <button id="apply-paste-btn" type="button" class="btn btn-gold">تطبيق JSON</button>
+          <button id="cancel-paste-btn" type="button" class="btn btn-outline">إلغاء</button>
+        </div>
       </div>
       <p id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></p>
     </main>
@@ -182,6 +180,6 @@
     </svg>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

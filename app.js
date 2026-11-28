@@ -2,7 +2,6 @@
   "use strict";
 
   let appData = null;
-  let rawData = null;
 
   const DEFAULT_STORE = {
     name: "صلّوا عليه",
@@ -85,13 +84,16 @@
     sectionTitle: document.getElementById("section-title"),
     footerTitle: document.getElementById("footer-title"),
     footerSubtitle: document.getElementById("footer-subtitle"),
-    searchInput: document.getElementById("search-input"),
     grid: document.getElementById("leaderboard-grid"),
     emptyState: document.getElementById("empty-state"),
     importJsonBtn: document.getElementById("import-json-btn"),
     importJsonInput: document.getElementById("import-json-input"),
+    pasteJsonBtn: document.getElementById("paste-json-btn"),
+    pastePanel: document.getElementById("paste-panel"),
+    pasteJsonInput: document.getElementById("paste-json-input"),
+    applyPasteBtn: document.getElementById("apply-paste-btn"),
+    cancelPasteBtn: document.getElementById("cancel-paste-btn"),
     exportPngBtn: document.getElementById("export-png-btn"),
-    exportJsonBtn: document.getElementById("export-json-btn"),
     statusBanner: document.getElementById("status-banner"),
   };
 
@@ -181,9 +183,7 @@
     els.footerSubtitle.textContent = store.footerSubtitle || "";
   }
 
-  function renderItems(items, isFiltered) {
-    els.grid.classList.toggle("is-filtered", Boolean(isFiltered));
-
+  function renderItems(items) {
     if (!items.length) {
       els.grid.innerHTML = "";
       els.emptyState.hidden = false;
@@ -212,22 +212,6 @@
         `;
       })
       .join("");
-  }
-
-  function handleSearch() {
-    if (!appData) return;
-    const query = els.searchInput.value.trim().toLowerCase();
-    if (!query) {
-      renderItems(appData.items || [], false);
-      return;
-    }
-    const filtered = (appData.items || []).filter((item, idx) => {
-      const rank = String(item.rank ?? idx + 1);
-      const title = (item.title || "").toLowerCase();
-      const country = (item.country || "").toLowerCase();
-      return title.includes(query) || rank.includes(query) || country.includes(query);
-    });
-    renderItems(filtered, true);
   }
 
   /* ---------------- Canvas 2D PNG Exporter ---------------- */
@@ -684,22 +668,6 @@
     }
   }
 
-  function exportJson() {
-    const payload = rawData || appData;
-    if (!payload) return;
-    const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], {
-      type: "application/json;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `data-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   function showStatus(message, isError = false) {
     if (!els.statusBanner) return;
     els.statusBanner.textContent = message;
@@ -707,30 +675,84 @@
     els.statusBanner.hidden = false;
   }
 
+  function openPastePanel(hintMessage) {
+    if (!els.pastePanel) return;
+    els.pastePanel.hidden = false;
+    if (hintMessage) {
+      showStatus(hintMessage);
+    }
+    els.pasteJsonInput?.focus();
+  }
+
+  function closePastePanel() {
+    if (!els.pastePanel) return;
+    els.pastePanel.hidden = true;
+    if (els.pasteJsonInput) {
+      els.pasteJsonInput.value = "";
+    }
+  }
+
   function applyImportedData(parsed, sourceName = "JSON") {
     const normalized = normalizeData(parsed);
     if (!normalized) {
       showStatus("ملف JSON غير صالح: يجب أن يحتوي على top10 أو items.", true);
-      return;
+      return false;
     }
-    rawData = parsed;
     appData = normalized;
-    els.searchInput.value = "";
     renderHeader(appData.store);
-    renderItems(appData.items, false);
+    renderItems(appData.items);
+    closePastePanel();
     showStatus(`تم استيراد ${sourceName} (${appData.items.length} عنصر) ومعاينته بنجاح.`);
+    return true;
+  }
+
+  function parseAndApplyJsonText(text, sourceName = "JSON") {
+    const cleaned = String(text || "").replace(/^\uFEFF/, "").trim();
+    if (!cleaned) {
+      showStatus("نص JSON فارغ.", true);
+      return false;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch (err) {
+      showStatus("تعذر قراءة نص JSON. تأكد من صحة التنسيق.", true);
+      console.error("JSON parse error:", err);
+      return false;
+    }
+    return applyImportedData(parsed, sourceName);
   }
 
   async function handleJsonFile(file) {
     if (!file) return;
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text);
-      applyImportedData(parsed, file.name);
+      parseAndApplyJsonText(text, file.name);
     } catch (err) {
       showStatus("تعذر قراءة ملف JSON. تأكد من صحة التنسيق.", true);
       console.error("JSON import error:", err);
     }
+  }
+
+  async function handlePasteFromClipboard() {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+          if (parseAndApplyJsonText(text, "الحافظة")) return;
+          if (els.pasteJsonInput) {
+            els.pasteJsonInput.value = text;
+          }
+          openPastePanel();
+          return;
+        }
+        openPastePanel("الحافظة فارغة. الصق نص JSON في المربع أدناه.");
+        return;
+      } catch (err) {
+        console.warn("Clipboard read fallback:", err);
+      }
+    }
+    openPastePanel("تعذر القراءة المباشرة من الحافظة. الصق نص JSON في المربع أدناه ثم اضغط تطبيق.");
   }
 
   async function init() {
@@ -738,23 +760,43 @@
       const res = await fetch("./data.json", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const parsed = await res.json();
-      rawData = parsed;
       appData = normalizeData(parsed);
       if (!appData) throw new Error("Invalid data.json format");
       renderHeader(appData.store);
-      renderItems(appData.items || [], false);
+      renderItems(appData.items || []);
     } catch (err) {
       els.emptyState.hidden = false;
       els.emptyState.textContent = "تعذر تحميل البيانات من data.json";
       console.error("Failed to load data.json:", err);
     }
 
-    els.searchInput.addEventListener("input", handleSearch);
     els.importJsonBtn.addEventListener("click", () => els.importJsonInput.click());
     els.importJsonInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       handleJsonFile(file);
       e.target.value = "";
+    });
+
+    els.pasteJsonBtn.addEventListener("click", handlePasteFromClipboard);
+    els.applyPasteBtn.addEventListener("click", () =>
+      parseAndApplyJsonText(els.pasteJsonInput.value, "الحافظة")
+    );
+    els.cancelPasteBtn.addEventListener("click", closePastePanel);
+    els.pasteJsonInput.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        parseAndApplyJsonText(els.pasteJsonInput.value, "الحافظة");
+      }
+    });
+
+    document.addEventListener("paste", (e) => {
+      if (document.activeElement === els.pasteJsonInput) return;
+      const text = e.clipboardData?.getData("text");
+      if (!text) return;
+      const trimmed = text.trim();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        e.preventDefault();
+        parseAndApplyJsonText(trimmed, "الحافظة");
+      }
     });
 
     document.body.addEventListener("dragover", (e) => {
@@ -772,7 +814,6 @@
     });
 
     els.exportPngBtn.addEventListener("click", exportPng);
-    els.exportJsonBtn.addEventListener("click", exportJson);
   }
 
   init();
