@@ -2,8 +2,152 @@
   "use strict";
 
   let activeTemplate = "weekly";
+  let activeTheme = "emerald";
   let weeklyData = null;
   let dailyData = null;
+
+  const THEMES = {
+    emerald: {
+      bgStops: ["#042813", "#0a4c25", "#032211"],
+      dailyBgStops: ["#032211", "#074020", "#032211"],
+      topGlow: "rgba(245, 206, 91, 0.22)",
+      bottomGlowInner: "rgba(255, 214, 92, 0.45)",
+      bottomGlowMid: "rgba(245, 206, 91, 0.14)",
+      patternDot: "rgba(245, 206, 91, 0.14)",
+      archShade: "rgba(2, 24, 11, 0.48)",
+      archStops: ["#b7841e", "#fff0a8", "#b7841e"],
+      emblemStops: ["#14723d", "#06381c"],
+      accentMain: "#f5ce5b",
+      diamondColor: "#fff0a8",
+      titleStops: ["#fff6c2", "#f5ce5b", "#c58d1c"],
+      pillStops: ["#fff0a8", "#ecc24c", "#c9921f"],
+      pillBorder: "#fff4bd",
+      pillText: "#163014",
+      cardTop: "rgba(10, 66, 33, 0.94)",
+      cardBot: "rgba(4, 34, 17, 0.98)",
+      cardBorder: "rgba(245, 206, 91, 0.72)",
+      rowBg: "rgba(6, 52, 26, 0.92)",
+      divider: "rgba(245, 206, 91, 0.28)",
+      frameBg: "rgba(4, 38, 19, 0.94)",
+      textPrimary: "#ffffff",
+      valueColor: "#fff0a8",
+      bannerText: "#fff0a8",
+      iconLight: "#fff0a8",
+      iconMain: "#f5ce5b",
+      iconDark: "#e4b441",
+      mosqueFill: "#031a0d",
+      podium: {
+        1: { topBg: "rgba(102, 74, 16, 0.94)", botBg: "rgba(44, 52, 16, 0.98)", border: "#f5ce5b", scoreColor: "#fff0a8" },
+        2: { topBg: "rgba(64, 86, 74, 0.94)", botBg: "rgba(22, 46, 33, 0.98)", border: "#d7e0e5", scoreColor: "#eef4f7" },
+        3: { topBg: "rgba(114, 70, 38, 0.94)", botBg: "rgba(48, 34, 18, 0.98)", border: "#d89660", scoreColor: "#ffd5b0" },
+      },
+    },
+    midnight: {
+      bgStops: ["#071633", "#0f2b5c", "#051024"],
+      dailyBgStops: ["#051024", "#0c234a", "#051024"],
+      topGlow: "rgba(243, 204, 98, 0.22)",
+      bottomGlowInner: "rgba(245, 204, 92, 0.42)",
+      bottomGlowMid: "rgba(243, 204, 98, 0.13)",
+      patternDot: "rgba(243, 204, 98, 0.14)",
+      archShade: "rgba(3, 10, 26, 0.52)",
+      archStops: ["#bf8a1f", "#fff2b2", "#bf8a1f"],
+      emblemStops: ["#163c78", "#071836"],
+      accentMain: "#f3cc62",
+      diamondColor: "#fff2b2",
+      titleStops: ["#fff6c7", "#f3cc62", "#c2891d"],
+      pillStops: ["#fff2b2", "#ebc04b", "#c48c1d"],
+      pillBorder: "#fff5c4",
+      pillText: "#0b1933",
+      cardTop: "rgba(12, 34, 74, 0.94)",
+      cardBot: "rgba(6, 19, 44, 0.98)",
+      cardBorder: "rgba(243, 204, 98, 0.7)",
+      rowBg: "rgba(9, 27, 60, 0.93)",
+      divider: "rgba(243, 204, 98, 0.26)",
+      frameBg: "rgba(7, 22, 50, 0.95)",
+      textPrimary: "#f8fbff",
+      valueColor: "#fff2b2",
+      bannerText: "#fff2b2",
+      iconLight: "#fff2b2",
+      iconMain: "#f3cc62",
+      iconDark: "#dfa938",
+      mosqueFill: "#030a18",
+      podium: {
+        1: { topBg: "rgba(98, 72, 18, 0.94)", botBg: "rgba(24, 34, 62, 0.98)", border: "#f3cc62", scoreColor: "#fff2b2" },
+        2: { topBg: "rgba(52, 72, 104, 0.94)", botBg: "rgba(18, 31, 56, 0.98)", border: "#d7e2ee", scoreColor: "#eef5fc" },
+        3: { topBg: "rgba(108, 66, 42, 0.94)", botBg: "rgba(36, 26, 44, 0.98)", border: "#d89660", scoreColor: "#ffd7b5" },
+      },
+    },
+    ivory: {
+      bgStops: ["#fbf6ea", "#f3e7cb", "#ead8b1"],
+      dailyBgStops: ["#faf4e6", "#f2e4c4", "#e8d4a8"],
+      topGlow: "rgba(219, 173, 68, 0.24)",
+      bottomGlowInner: "rgba(214, 162, 48, 0.34)",
+      bottomGlowMid: "rgba(214, 162, 48, 0.1)",
+      patternDot: "rgba(185, 133, 30, 0.16)",
+      archShade: "rgba(209, 180, 118, 0.28)",
+      archStops: ["#a67312", "#e5b53a", "#a67312"],
+      emblemStops: ["#16753f", "#094222"],
+      accentMain: "#c79220",
+      diamondColor: "#b88014",
+      titleStops: ["#b88014", "#8f5e08", "#5e3c03"],
+      pillStops: ["#f7d87c", "#e5b53a", "#c48c19"],
+      pillBorder: "#c99626",
+      pillText: "#1c2414",
+      cardTop: "rgba(255, 252, 245, 0.96)",
+      cardBot: "rgba(250, 242, 224, 0.98)",
+      cardBorder: "rgba(184, 134, 28, 0.58)",
+      rowBg: "rgba(255, 252, 245, 0.95)",
+      divider: "rgba(184, 134, 28, 0.28)",
+      frameBg: "rgba(255, 250, 238, 0.96)",
+      textPrimary: "#1e2b20",
+      valueColor: "#8c5b08",
+      bannerText: "#6e4706",
+      iconLight: "#b88014",
+      iconMain: "#9c6a0c",
+      iconDark: "#7c5207",
+      mosqueFill: "#cfb682",
+      podium: {
+        1: { topBg: "rgba(255, 246, 214, 0.98)", botBg: "rgba(246, 226, 170, 0.98)", border: "#cfa028", scoreColor: "#7c5005" },
+        2: { topBg: "rgba(246, 249, 251, 0.98)", botBg: "rgba(226, 233, 239, 0.98)", border: "#9aaab5", scoreColor: "#2c3e4c" },
+        3: { topBg: "rgba(252, 240, 228, 0.98)", botBg: "rgba(239, 214, 192, 0.98)", border: "#c27d48", scoreColor: "#6e3912" },
+      },
+    },
+    burgundy: {
+      bgStops: ["#2c0712", "#541225", "#22050d"],
+      dailyBgStops: ["#24050e", "#490f20", "#20040c"],
+      topGlow: "rgba(245, 204, 92, 0.22)",
+      bottomGlowInner: "rgba(245, 200, 78, 0.42)",
+      bottomGlowMid: "rgba(245, 204, 92, 0.14)",
+      patternDot: "rgba(245, 204, 92, 0.14)",
+      archShade: "rgba(24, 3, 9, 0.52)",
+      archStops: ["#c48a1b", "#fff0a8", "#c48a1b"],
+      emblemStops: ["#6e1831", "#2e0713"],
+      accentMain: "#f5cc5c",
+      diamondColor: "#fff0a8",
+      titleStops: ["#fff5c0", "#f5cc5c", "#c48a1b"],
+      pillStops: ["#fff0a8", "#ecc149", "#c58c1c"],
+      pillBorder: "#fff4c2",
+      pillText: "#2b0913",
+      cardTop: "rgba(66, 12, 28, 0.94)",
+      cardBot: "rgba(40, 7, 17, 0.98)",
+      cardBorder: "rgba(245, 204, 92, 0.7)",
+      rowBg: "rgba(56, 10, 24, 0.93)",
+      divider: "rgba(245, 204, 92, 0.28)",
+      frameBg: "rgba(50, 9, 21, 0.95)",
+      textPrimary: "#fff8f6",
+      valueColor: "#fff0a8",
+      bannerText: "#fff0a8",
+      iconLight: "#fff0a8",
+      iconMain: "#f5cc5c",
+      iconDark: "#e0a938",
+      mosqueFill: "#180309",
+      podium: {
+        1: { topBg: "rgba(110, 74, 18, 0.94)", botBg: "rgba(58, 22, 24, 0.98)", border: "#f5cc5c", scoreColor: "#fff0a8" },
+        2: { topBg: "rgba(82, 68, 78, 0.94)", botBg: "rgba(42, 24, 34, 0.98)", border: "#d9dfe3", scoreColor: "#f2f5f7" },
+        3: { topBg: "rgba(118, 66, 38, 0.94)", botBg: "rgba(56, 22, 20, 0.98)", border: "#d89660", scoreColor: "#ffd6b0" },
+      },
+    },
+  };
 
   const DEFAULT_STORE = {
     name: "صلّوا عليه",
@@ -216,6 +360,7 @@
 
   const els = {
     posterShell: document.getElementById("poster-shell"),
+    themeSwitcher: document.getElementById("theme-switcher"),
     tabWeekly: document.getElementById("tab-weekly"),
     tabDaily: document.getElementById("tab-daily"),
     templateWeekly: document.getElementById("template-weekly"),
@@ -489,7 +634,29 @@
       : `<div class="streak-row"><span class="streak-name">لا توجد بيانات متصلة</span></div>`;
   }
 
-  /* ---------------- Template Switching ---------------- */
+  /* ---------------- Template & Theme Switching ---------------- */
+
+  function setActiveTheme(themeName, persist = true) {
+    const next = Object.prototype.hasOwnProperty.call(THEMES, themeName) ? themeName : "emerald";
+    activeTheme = next;
+    document.body.dataset.theme = next;
+
+    if (els.themeSwitcher) {
+      els.themeSwitcher.querySelectorAll(".theme-chip").forEach((btn) => {
+        const match = btn.dataset.theme === next;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-checked", String(match));
+      });
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem("salo-theme", next);
+      } catch (_) {
+        // Ignore storage errors in private/restricted mode
+      }
+    }
+  }
 
   function setActiveTemplate(templateName) {
     const next = templateName === "daily" ? "daily" : "weekly";
@@ -680,7 +847,7 @@
     ctx.restore();
   }
 
-  function drawAppEmblem(ctx, logoImg, cx, y, size = 148) {
+  function drawAppEmblem(ctx, logoImg, cx, y, size = 148, theme = THEMES.emerald) {
     const x = cx - size / 2;
     if (logoImg) {
       ctx.save();
@@ -688,18 +855,18 @@
       ctx.clip();
       ctx.drawImage(logoImg, x, y, size, size);
       ctx.restore();
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 3;
       roundRectPath(ctx, x, y, size, size, 32);
       ctx.stroke();
     } else {
       const embGrad = ctx.createLinearGradient(x, y, x + size, y + size);
-      embGrad.addColorStop(0, "#14723d");
-      embGrad.addColorStop(1, "#06381c");
+      embGrad.addColorStop(0, theme.emblemStops[0]);
+      embGrad.addColorStop(1, theme.emblemStops[1]);
       ctx.fillStyle = embGrad;
       roundRectPath(ctx, x, y, size, size, 32);
       ctx.fill();
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 3;
       ctx.stroke();
     }
@@ -803,17 +970,17 @@
     ctx.restore();
   }
 
-  function drawBottomMosqueAndPalms(ctx, width, height) {
+  function drawBottomMosqueAndPalms(ctx, width, height, theme = THEMES.emerald) {
     // Sunset horizon glow
     const bottomGlow = ctx.createRadialGradient(width / 2, height, 20, width / 2, height, 520);
-    bottomGlow.addColorStop(0, "rgba(255, 214, 92, 0.45)");
-    bottomGlow.addColorStop(0.55, "rgba(245, 206, 91, 0.14)");
+    bottomGlow.addColorStop(0, theme.bottomGlowInner);
+    bottomGlow.addColorStop(0.55, theme.bottomGlowMid);
     bottomGlow.addColorStop(1, "transparent");
     ctx.fillStyle = bottomGlow;
     ctx.fillRect(0, height - 280, width, 280);
 
     // Mosque silhouette
-    ctx.fillStyle = "#031a0d";
+    ctx.fillStyle = theme.mosqueFill;
     ctx.beginPath();
     ctx.moveTo(0, height);
     ctx.lineTo(0, height - 52);
@@ -842,7 +1009,7 @@
 
     // Subtle palm silhouettes
     [130, 285, 795, 950].forEach((px) => {
-      ctx.strokeStyle = "#031a0d";
+      ctx.strokeStyle = theme.mosqueFill;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(px, height - 50);
@@ -878,6 +1045,7 @@
 
     try {
       await document.fonts.ready;
+      const theme = THEMES[activeTheme] || THEMES.emerald;
       const items = weeklyData.items || [];
       const store = weeklyData.store || {};
       const logoSrc = store.logo || "assets/app-icon.png";
@@ -897,26 +1065,26 @@
       const ctx = canvas.getContext("2d");
 
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      bgGrad.addColorStop(0, "#042813");
-      bgGrad.addColorStop(0.5, "#0a4c25");
-      bgGrad.addColorStop(1, "#032211");
+      bgGrad.addColorStop(0, theme.bgStops[0]);
+      bgGrad.addColorStop(0.5, theme.bgStops[1]);
+      bgGrad.addColorStop(1, theme.bgStops[2]);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
       const topGlow = ctx.createRadialGradient(width / 2, 160, 20, width / 2, 160, 380);
-      topGlow.addColorStop(0, "rgba(245, 206, 91, 0.22)");
+      topGlow.addColorStop(0, theme.topGlow);
       topGlow.addColorStop(1, "transparent");
       ctx.fillStyle = topGlow;
       ctx.fillRect(0, 0, width, 540);
 
       drawLantern(ctx, 110, 42);
       drawLantern(ctx, width - 110, 42);
-      drawAppEmblem(ctx, imageMap.get(logoSrc), width / 2, 44, 148);
+      drawAppEmblem(ctx, imageMap.get(logoSrc), width / 2, 44, 148, theme);
 
       const titleGrad = ctx.createLinearGradient(0, 220, 0, 290);
-      titleGrad.addColorStop(0, "#fff5be");
-      titleGrad.addColorStop(0.55, "#f5ce5b");
-      titleGrad.addColorStop(1, "#c58d1c");
+      titleGrad.addColorStop(0, theme.titleStops[0]);
+      titleGrad.addColorStop(0.55, theme.titleStops[1]);
+      titleGrad.addColorStop(1, theme.titleStops[2]);
       ctx.fillStyle = titleGrad;
       ctx.font = "900 72px Cairo, sans-serif";
       ctx.textAlign = "center";
@@ -924,11 +1092,11 @@
       ctx.fillText(store.tagline || "الجولة الأسبوعية", width / 2, 255);
 
       const pillGrad = ctx.createLinearGradient(0, 315, 0, 372);
-      pillGrad.addColorStop(0, "#fff0a8");
-      pillGrad.addColorStop(0.5, "#ecc24c");
-      pillGrad.addColorStop(1, "#c9921f");
+      pillGrad.addColorStop(0, theme.pillStops[0]);
+      pillGrad.addColorStop(0.5, theme.pillStops[1]);
+      pillGrad.addColorStop(1, theme.pillStops[2]);
 
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(90, 344);
@@ -940,55 +1108,59 @@
       ctx.fillStyle = pillGrad;
       roundRectPath(ctx, 320, 314, 440, 60, 30);
       ctx.fill();
-      ctx.strokeStyle = "#fff4bd";
+      ctx.strokeStyle = theme.pillBorder;
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = "#163014";
+      ctx.fillStyle = theme.pillText;
       ctx.font = "800 30px Cairo, sans-serif";
       ctx.fillText(store.roundTitle || "", width / 2, 345);
 
       const cardY = 408;
       const cardH = 148;
-      ctx.fillStyle = "rgba(8, 56, 28, 0.92)";
+      const statGrad = ctx.createLinearGradient(0, cardY, 0, cardY + cardH);
+      statGrad.addColorStop(0, theme.cardTop);
+      statGrad.addColorStop(1, theme.cardBot);
+
+      ctx.fillStyle = statGrad;
       roundRectPath(ctx, 430, cardY, 590, cardH, 24);
       ctx.fill();
-      ctx.strokeStyle = "rgba(245, 206, 91, 0.72)";
+      ctx.strokeStyle = theme.cardBorder;
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      ctx.fillStyle = "#fff0a8";
+      ctx.fillStyle = theme.valueColor;
       ctx.font = "900 62px Cairo, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(formatNumber(store.totalPrayers), 980, cardY + 58);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = theme.textPrimary;
       ctx.font = "700 30px Cairo, sans-serif";
       ctx.fillText(store.currency || "صلاة على النبي ﷺ", 980, cardY + 112);
 
       for (let a = 0; a < 10; a++) {
         const ang = (a / 10) * Math.PI * 2;
-        ctx.fillStyle = "#f5ce5b";
+        ctx.fillStyle = theme.iconMain;
         ctx.beginPath();
         ctx.arc(510 + Math.cos(ang) * 34, cardY + 68 + Math.sin(ang) * 34, 6.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.fillStyle = "rgba(8, 56, 28, 0.92)";
+      ctx.fillStyle = statGrad;
       roundRectPath(ctx, 60, cardY, 344, cardH, 24);
       ctx.fill();
-      ctx.strokeStyle = "rgba(245, 206, 91, 0.72)";
+      ctx.strokeStyle = theme.cardBorder;
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      ctx.fillStyle = "#fff0a8";
+      ctx.fillStyle = theme.valueColor;
       ctx.font = "900 62px Cairo, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(formatNumber(store.totalLovers), 368, cardY + 58);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = theme.textPrimary;
       ctx.font = "700 30px Cairo, sans-serif";
       ctx.fillText(store.loversLabel || "محب", 368, cardY + 112);
 
-      ctx.fillStyle = "#f5ce5b";
+      ctx.fillStyle = theme.iconMain;
       ctx.beginPath();
       ctx.arc(138, cardY + 56, 15, 0, Math.PI * 2);
       ctx.fill();
@@ -997,7 +1169,7 @@
       ctx.fill();
 
       const secY = 594;
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(60, secY + 30);
@@ -1006,14 +1178,18 @@
       ctx.lineTo(width - 340, secY + 30);
       ctx.stroke();
 
-      ctx.fillStyle = pillGrad;
+      const secPillGrad = ctx.createLinearGradient(0, secY, 0, secY + 60);
+      secPillGrad.addColorStop(0, theme.pillStops[0]);
+      secPillGrad.addColorStop(0.5, theme.pillStops[1]);
+      secPillGrad.addColorStop(1, theme.pillStops[2]);
+      ctx.fillStyle = secPillGrad;
       roundRectPath(ctx, 350, secY, 380, 60, 30);
       ctx.fill();
-      ctx.strokeStyle = "#fff4bd";
+      ctx.strokeStyle = theme.pillBorder;
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = "#163014";
+      ctx.fillStyle = theme.pillText;
       ctx.textAlign = "center";
       ctx.font = "900 34px Cairo, sans-serif";
       ctx.fillText(store.sectionTitle || "العشرة الأوائل", width / 2, secY + 32);
@@ -1033,21 +1209,21 @@
         ctx.save();
         if (!available) ctx.globalAlpha = 0.55;
 
-        ctx.fillStyle = "rgba(6, 52, 26, 0.9)";
+        ctx.fillStyle = theme.rowBg;
         roundRectPath(ctx, x, y, colW, rowHeight, 16);
         ctx.fill();
-        ctx.strokeStyle = "rgba(245, 206, 91, 0.65)";
+        ctx.strokeStyle = theme.cardBorder;
         ctx.lineWidth = 2;
         ctx.stroke();
 
         const rankX = x + colW - 34;
         const rankY = y + rowHeight / 2;
-        ctx.fillStyle = "#f5ce5b";
+        ctx.fillStyle = theme.pillStops[1];
         ctx.beginPath();
         ctx.arc(rankX, rankY, 20, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#163014";
+        ctx.fillStyle = theme.pillText;
         ctx.font = "900 22px Cairo, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(String(item.rank ?? idx + 1), rankX, rankY + 1);
@@ -1061,12 +1237,12 @@
           drawCanvasFlag(ctx, item.country, flagX, flagY, 36, 24);
         }
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = theme.textPrimary;
         ctx.font = "700 24px Cairo, sans-serif";
         ctx.textAlign = "right";
         ctx.fillText(item.title || "", flagX - 12, rankY + 1, 205);
 
-        ctx.fillStyle = "#fff0a8";
+        ctx.fillStyle = theme.valueColor;
         ctx.font = "800 26px Cairo, sans-serif";
         ctx.textAlign = "left";
         ctx.fillText(formatNumber(item.price), x + 18, rankY + 1);
@@ -1075,14 +1251,18 @@
       });
 
       const footerY = startY + gridHeight + 34;
-      ctx.fillStyle = pillGrad;
+      const footerGrad = ctx.createLinearGradient(0, footerY, 0, footerY + 114);
+      footerGrad.addColorStop(0, theme.pillStops[0]);
+      footerGrad.addColorStop(0.5, theme.pillStops[1]);
+      footerGrad.addColorStop(1, theme.pillStops[2]);
+      ctx.fillStyle = footerGrad;
       roundRectPath(ctx, 110, footerY, width - 220, 114, 28);
       ctx.fill();
-      ctx.strokeStyle = "#fff5c4";
+      ctx.strokeStyle = theme.pillBorder;
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      ctx.fillStyle = "#163014";
+      ctx.fillStyle = theme.pillText;
       ctx.textAlign = "center";
       ctx.font = "900 34px Cairo, sans-serif";
       ctx.fillText(store.footerTitle || "", width / 2, footerY + 40);
@@ -1090,8 +1270,9 @@
       ctx.font = "700 24px Cairo, sans-serif";
       ctx.fillText(store.footerSubtitle || "", width / 2, footerY + 84);
 
-      drawBottomMosqueAndPalms(ctx, width, height);
-      downloadCanvasPng(canvas, `prices-${new Date().toISOString().slice(0, 10)}.png`);
+      drawBottomMosqueAndPalms(ctx, width, height, theme);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadCanvasPng(canvas, `salo-weekly-${activeTheme}-${dateStr}.png`);
     } finally {
       els.exportPngBtn.disabled = false;
     }
@@ -1103,6 +1284,7 @@
 
     try {
       await document.fonts.ready;
+      const theme = THEMES[activeTheme] || THEMES.emerald;
       const logoSrc = dailyData.logo || "assets/app-icon.png";
       const imageMap = await preloadImages([], logoSrc);
 
@@ -1118,16 +1300,16 @@
       canvas.height = height;
       const ctx = canvas.getContext("2d");
 
-      // Emerald background gradient
+      // Theme background gradient
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-      bgGrad.addColorStop(0, "#032211");
-      bgGrad.addColorStop(0.5, "#074020");
-      bgGrad.addColorStop(1, "#032211");
+      bgGrad.addColorStop(0, theme.dailyBgStops[0]);
+      bgGrad.addColorStop(0.5, theme.dailyBgStops[1]);
+      bgGrad.addColorStop(1, theme.dailyBgStops[2]);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
       // Subtle dot pattern above the arch
-      ctx.fillStyle = "rgba(245, 206, 91, 0.14)";
+      ctx.fillStyle = theme.patternDot;
       for (let gx = 20; gx < width; gx += 44) {
         for (let gy = 18; gy < 200; gy += 44) {
           ctx.beginPath();
@@ -1147,13 +1329,13 @@
       ctx.lineTo(width, 0);
       ctx.lineTo(0, 0);
       ctx.closePath();
-      ctx.fillStyle = "rgba(2, 24, 11, 0.48)";
+      ctx.fillStyle = theme.archShade;
       ctx.fill();
 
       const archGrad = ctx.createLinearGradient(0, 0, width, 0);
-      archGrad.addColorStop(0, "#b7841e");
-      archGrad.addColorStop(0.5, "#fff0a8");
-      archGrad.addColorStop(1, "#b7841e");
+      archGrad.addColorStop(0, theme.archStops[0]);
+      archGrad.addColorStop(0.5, theme.archStops[1]);
+      archGrad.addColorStop(1, theme.archStops[2]);
       ctx.strokeStyle = archGrad;
       ctx.lineWidth = 4.5;
       ctx.beginPath();
@@ -1170,11 +1352,11 @@
       drawLantern(ctx, width - 110, 48);
 
       // App Emblem
-      drawAppEmblem(ctx, imageMap.get(logoSrc), width / 2, 28, 126);
+      drawAppEmblem(ctx, imageMap.get(logoSrc), width / 2, 28, 126, theme);
 
       // Ornate Date Banner
       const dateY = 198;
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(120, dateY);
@@ -1183,16 +1365,16 @@
       ctx.lineTo(width - 290, dateY);
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(4, 38, 19, 0.94)";
+      ctx.fillStyle = theme.frameBg;
       roundRectPath(ctx, 290, dateY - 24, 500, 48, 14);
       ctx.fill();
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.stroke();
-      drawDiamond(ctx, 310, dateY, 6);
-      drawDiamond(ctx, width - 310, dateY, 6);
+      drawDiamond(ctx, 310, dateY, 6, theme.diamondColor);
+      drawDiamond(ctx, width - 310, dateY, 6, theme.diamondColor);
 
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = theme.textPrimary;
       ctx.font = "800 28px Cairo, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1203,14 +1385,14 @@
       drawCanvasLaurel(ctx, 288, 304, "left", 1.15);
 
       const heroGrad = ctx.createLinearGradient(0, 232, 0, 336);
-      heroGrad.addColorStop(0, "#fff6c2");
-      heroGrad.addColorStop(0.55, "#f5ce5b");
-      heroGrad.addColorStop(1, "#c98f18");
+      heroGrad.addColorStop(0, theme.titleStops[0]);
+      heroGrad.addColorStop(0.55, theme.titleStops[1]);
+      heroGrad.addColorStop(1, theme.titleStops[2]);
       ctx.fillStyle = heroGrad;
       ctx.font = "900 112px Cairo, sans-serif";
       ctx.fillText(formatArabicNumber(dailyData.dayTotal), width / 2, 288);
 
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = theme.textPrimary;
       ctx.font = "800 34px Cairo, sans-serif";
       ctx.fillText(dailyData.heroLabel || "صلاة على النبي ﷺ", width / 2, 360);
 
@@ -1218,7 +1400,6 @@
       const statY = 408;
       const statW = 304;
       const statH = 148;
-      const statGap = 24;
       const rightX = width - 60 - statW;
       const centerX = (width - statW) / 2;
       const leftX = 60;
@@ -1229,7 +1410,7 @@
           value: formatArabicNumber(dailyData.weekTotal),
           label: dailyData.weekLabel || "الأسبوع",
           drawIcon: (cx, cy) => {
-            ctx.strokeStyle = "#fff0a8";
+            ctx.strokeStyle = theme.iconLight;
             ctx.lineWidth = 2.6;
             roundRectPath(ctx, cx - 18, cy - 14, 36, 30, 5);
             ctx.stroke();
@@ -1241,7 +1422,7 @@
             ctx.moveTo(cx + 9, cy - 18);
             ctx.lineTo(cx + 9, cy - 11);
             ctx.stroke();
-            ctx.fillStyle = "#f5ce5b";
+            ctx.fillStyle = theme.iconMain;
             [-10, 0, 10].forEach((dx) => {
               ctx.fillRect(cx + dx - 3, cy + 2, 5, 5);
               ctx.fillRect(cx + dx - 3, cy + 9, 5, 5);
@@ -1253,11 +1434,11 @@
           value: formatArabicNumber(dailyData.allTimeTotal),
           label: dailyData.allTimeLabel || "الإجمالي",
           drawIcon: (cx, cy) => {
-            ctx.fillStyle = "#e4b441";
+            ctx.fillStyle = theme.iconDark;
             ctx.fillRect(cx - 17, cy + 2, 8, 14);
-            ctx.fillStyle = "#f5ce5b";
+            ctx.fillStyle = theme.iconMain;
             ctx.fillRect(cx - 4, cy - 7, 8, 23);
-            ctx.fillStyle = "#fff0a8";
+            ctx.fillStyle = theme.iconLight;
             ctx.fillRect(cx + 9, cy - 16, 8, 32);
           },
         },
@@ -1266,7 +1447,7 @@
           value: formatArabicNumber(dailyData.playerCount),
           label: dailyData.loversLabel || "محب",
           drawIcon: (cx, cy) => {
-            ctx.fillStyle = "#e4b441";
+            ctx.fillStyle = theme.iconDark;
             ctx.beginPath();
             ctx.arc(cx - 13, cy - 4, 5.5, 0, Math.PI * 2);
             ctx.arc(cx + 13, cy - 4, 5.5, 0, Math.PI * 2);
@@ -1275,7 +1456,7 @@
             ctx.arc(cx - 13, cy + 14, 9, Math.PI, 0);
             ctx.arc(cx + 13, cy + 14, 9, Math.PI, 0);
             ctx.fill();
-            ctx.fillStyle = "#fff0a8";
+            ctx.fillStyle = theme.iconLight;
             ctx.beginPath();
             ctx.arc(cx, cy - 8, 7, 0, Math.PI * 2);
             ctx.fill();
@@ -1288,23 +1469,23 @@
 
       statCards.forEach((card) => {
         const g = ctx.createLinearGradient(0, statY, 0, statY + statH);
-        g.addColorStop(0, "rgba(10, 66, 33, 0.94)");
-        g.addColorStop(1, "rgba(4, 34, 17, 0.98)");
+        g.addColorStop(0, theme.cardTop);
+        g.addColorStop(1, theme.cardBot);
         ctx.fillStyle = g;
         roundRectPath(ctx, card.x, statY, statW, statH, 20);
         ctx.fill();
-        ctx.strokeStyle = "rgba(245, 206, 91, 0.72)";
+        ctx.strokeStyle = theme.cardBorder;
         ctx.lineWidth = 2;
         ctx.stroke();
 
         card.drawIcon(card.x + statW / 2, statY + 34);
 
-        ctx.fillStyle = "#fff0a8";
+        ctx.fillStyle = theme.valueColor;
         ctx.font = "900 36px Cairo, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(card.value, card.x + statW / 2, statY + 86, statW - 24);
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = theme.textPrimary;
         ctx.font = "700 23px Cairo, sans-serif";
         ctx.fillText(card.label, card.x + statW / 2, statY + 124, statW - 24);
       });
@@ -1312,11 +1493,11 @@
       // Podium Header ("متصدرو الجولة")
       const podHeaderY = 588;
       const goldPillGrad = ctx.createLinearGradient(0, podHeaderY, 0, podHeaderY + 50);
-      goldPillGrad.addColorStop(0, "#fff0a8");
-      goldPillGrad.addColorStop(0.5, "#ecc24c");
-      goldPillGrad.addColorStop(1, "#c9921f");
+      goldPillGrad.addColorStop(0, theme.pillStops[0]);
+      goldPillGrad.addColorStop(0.5, theme.pillStops[1]);
+      goldPillGrad.addColorStop(1, theme.pillStops[2]);
 
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(60, podHeaderY + 25);
@@ -1328,11 +1509,11 @@
       ctx.fillStyle = goldPillGrad;
       roundRectPath(ctx, 360, podHeaderY, 360, 50, 25);
       ctx.fill();
-      ctx.strokeStyle = "#fff4bd";
+      ctx.strokeStyle = theme.pillBorder;
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = "#163014";
+      ctx.fillStyle = theme.pillText;
       ctx.font = "900 30px Cairo, sans-serif";
       ctx.fillText(dailyData.podiumTitle || "متصدرو الجولة", width / 2, podHeaderY + 26);
 
@@ -1345,10 +1526,7 @@
           x: width - 60 - 278,
           w: 278,
           h: 130,
-          border: "#d89660",
-          topBg: "rgba(114, 70, 38, 0.94)",
-          botBg: "rgba(48, 34, 18, 0.98)",
-          scoreColor: "#ffd5b0",
+          ...theme.podium[3],
           badgeColors: ["#f3bd8d", "#c97f46", "#8e4f20"],
         },
         {
@@ -1356,10 +1534,7 @@
           x: (width - 344) / 2,
           w: 344,
           h: 162,
-          border: "#f5ce5b",
-          topBg: "rgba(102, 74, 16, 0.94)",
-          botBg: "rgba(44, 52, 16, 0.98)",
-          scoreColor: "#fff0a8",
+          ...theme.podium[1],
           badgeColors: ["#fff1aa", "#e5b73b", "#b58016"],
         },
         {
@@ -1367,10 +1542,7 @@
           x: 60,
           w: 278,
           h: 130,
-          border: "#d7e0e5",
-          topBg: "rgba(64, 86, 74, 0.94)",
-          botBg: "rgba(22, 46, 33, 0.98)",
-          scoreColor: "#eef4f7",
+          ...theme.podium[2],
           badgeColors: ["#ffffff", "#c8d3d9", "#8d9aa2"],
         },
       ];
@@ -1398,7 +1570,7 @@
           drawCanvasLaurel(ctx, cx - 124, y + spec.h / 2 - 4, "left", 0.56);
         }
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = theme.textPrimary;
         ctx.font = spec.rank === 1 ? "800 32px Cairo, sans-serif" : "800 28px Cairo, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(entry.name || "", cx, y + (spec.rank === 1 ? 54 : 44), spec.w - (spec.rank === 1 ? 86 : 30));
@@ -1427,7 +1599,7 @@
 
       // Streaks Section Banner
       const bannerY = 868;
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(60, bannerY);
@@ -1436,21 +1608,21 @@
       ctx.lineTo(width - 148, bannerY);
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(4, 38, 19, 0.94)";
+      ctx.fillStyle = theme.frameBg;
       roundRectPath(ctx, 148, bannerY - 24, width - 296, 48, 14);
       ctx.fill();
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.stroke();
-      drawDiamond(ctx, 170, bannerY, 6);
-      drawDiamond(ctx, width - 170, bannerY, 6);
+      drawDiamond(ctx, 170, bannerY, 6, theme.diamondColor);
+      drawDiamond(ctx, width - 170, bannerY, 6, theme.diamondColor);
 
-      ctx.fillStyle = "#fff0a8";
+      ctx.fillStyle = theme.bannerText;
       ctx.font = "800 24px Cairo, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(dailyData.streaksTitle || DEFAULT_DAILY_DATA.streaksTitle, width / 2, bannerY + 1, width - 350);
 
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = theme.textPrimary;
       ctx.font = "700 22px Cairo, sans-serif";
       ctx.fillText(dailyData.streaksSubtitle || DEFAULT_DAILY_DATA.streaksSubtitle, width / 2, bannerY + 44);
 
@@ -1458,24 +1630,19 @@
       const cardX = 132;
       const cardW = width - 264;
       const sg = ctx.createLinearGradient(0, streaksCardY, 0, streaksCardY + streaksCardH);
-      sg.addColorStop(0, "rgba(6, 52, 26, 0.94)");
-      sg.addColorStop(1, "rgba(4, 38, 19, 0.98)");
+      sg.addColorStop(0, theme.cardTop);
+      sg.addColorStop(1, theme.cardBot);
       ctx.fillStyle = sg;
       roundRectPath(ctx, cardX, streaksCardY, cardW, streaksCardH, 20);
       ctx.fill();
-      ctx.strokeStyle = "#f5ce5b";
+      ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 2;
       ctx.stroke();
-
-      const pillGrad = ctx.createLinearGradient(0, 0, 0, 36);
-      pillGrad.addColorStop(0, "#fff0a8");
-      pillGrad.addColorStop(0.5, "#ecc24c");
-      pillGrad.addColorStop(1, "#c9921f");
 
       streaks.forEach((row, idx) => {
         const ry = streaksCardY + idx * rowH;
         if (idx > 0) {
-          ctx.strokeStyle = "rgba(245, 206, 91, 0.28)";
+          ctx.strokeStyle = theme.divider;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(cardX + 18, ry);
@@ -1484,7 +1651,7 @@
         }
 
         const midY = ry + rowH / 2;
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = theme.textPrimary;
         ctx.font = "800 26px Cairo, sans-serif";
         ctx.textAlign = "right";
         ctx.fillText(row.name || "", cardX + cardW - 28, midY + 1, cardW - 220);
@@ -1494,26 +1661,26 @@
         const pillX = cardX + 24;
         const pillY = midY - pillH / 2;
         const pGrad = ctx.createLinearGradient(0, pillY, 0, pillY + pillH);
-        pGrad.addColorStop(0, "#fff0a8");
-        pGrad.addColorStop(0.5, "#ecc24c");
-        pGrad.addColorStop(1, "#c9921f");
+        pGrad.addColorStop(0, theme.pillStops[0]);
+        pGrad.addColorStop(0.5, theme.pillStops[1]);
+        pGrad.addColorStop(1, theme.pillStops[2]);
         ctx.fillStyle = pGrad;
         roundRectPath(ctx, pillX, pillY, pillW, pillH, 18);
         ctx.fill();
-        ctx.strokeStyle = "#fff6c9";
+        ctx.strokeStyle = theme.pillBorder;
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        ctx.fillStyle = "#163014";
+        ctx.fillStyle = theme.pillText;
         ctx.font = "900 21px Cairo, sans-serif";
         ctx.textAlign = "center";
         const label = row.daysText || formatStreakDays(row.days);
         ctx.fillText(label, pillX + pillW / 2, midY + 1);
       });
 
-      drawBottomMosqueAndPalms(ctx, width, height);
+      drawBottomMosqueAndPalms(ctx, width, height, theme);
       const dateSuffix = dailyData.date || new Date().toISOString().slice(0, 10);
-      downloadCanvasPng(canvas, `salo-daily-${dateSuffix}.png`);
+      downloadCanvasPng(canvas, `salo-daily-${activeTheme}-${dateSuffix}.png`);
     } finally {
       els.exportPngBtn.disabled = false;
     }
@@ -1553,6 +1720,10 @@
   }
 
   function applyImportedData(parsed, sourceName = "JSON") {
+    if (parsed && typeof parsed.theme === "string" && Object.prototype.hasOwnProperty.call(THEMES, parsed.theme)) {
+      setActiveTheme(parsed.theme);
+    }
+
     if (isDailyPayload(parsed)) {
       const normalizedDaily = normalizeDailyData(parsed);
       if (normalizedDaily) {
@@ -1670,8 +1841,23 @@
     const initialTemplate = params.get("template") === "daily" ? "daily" : "weekly";
     setActiveTemplate(initialTemplate);
 
+    let savedTheme = "emerald";
+    try {
+      savedTheme = localStorage.getItem("salo-theme") || "emerald";
+    } catch (_) {
+      // Ignore storage errors
+    }
+    const queryTheme = params.get("theme");
+    setActiveTheme(queryTheme || savedTheme, Boolean(queryTheme));
+
     els.tabWeekly?.addEventListener("click", () => setActiveTemplate("weekly"));
     els.tabDaily?.addEventListener("click", () => setActiveTemplate("daily"));
+    els.themeSwitcher?.addEventListener("click", (e) => {
+      const chip = e.target.closest(".theme-chip");
+      if (chip?.dataset.theme) {
+        setActiveTheme(chip.dataset.theme);
+      }
+    });
 
     els.importJsonBtn.addEventListener("click", () => els.importJsonInput.click());
     els.importJsonInput.addEventListener("change", (e) => {

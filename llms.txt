@@ -5,12 +5,12 @@
 ## Templates & How to Use
 
 1. Open the live app at `https://mahmoudmabrok.github.io/salo/` (or `https://mahmoudmabrok.github.io/salo/?template=daily` to open Template 2 directly).
-2. Switch between **الجولة الأسبوعية** (Weekly) and **الإحصائيات اليومية** (Daily) using the top tabs.
+2. Switch between **الجولة الأسبوعية** (Weekly) and **الإحصائيات اليومية** (Daily) using the top tabs, and choose any of the 4 color themes (**زمردي** `emerald`, **كحلي ملكي** `midnight`, **كريمي فاخر** `ivory`, **عنابي ذهبي** `burgundy`) via the theme bar, `?theme=<id>` URL query param, or optional `"theme": "<id>"` field inside JSON.
 3. Supply any supported JSON payload using:
    - **لصق JSON** button: reads JSON from the clipboard (or opens a paste textarea with `Ctrl+Enter` / `Cmd+Enter` support if direct clipboard access is unavailable).
    - **Global paste** (`Ctrl+V` / `Cmd+V`): pasting any text starting with `{` or `[` anywhere on the page imports it and switches automatically to the matching template.
    - **استيراد JSON** button or **Drag & Drop**: import a `.json` file from disk.
-4. Click **تصدير PNG** to download a 1080px-wide PNG poster for the active template (`prices-YYYY-MM-DD.png` for Weekly, `salo-daily-YYYY-MM-DD.png` for Daily).
+4. Click **تصدير PNG** to download a 1080px-wide PNG poster in the currently selected template and color theme (`salo-weekly-<theme>-YYYY-MM-DD.png` or `salo-daily-<theme>-YYYY-MM-DD.png`).
 
 ---
 
