@@ -3,8 +3,11 @@
 
   let activeTemplate = "weekly";
   let activeTheme = "emerald";
+  let activePosition = "classic";
   let weeklyData = null;
   let dailyData = null;
+
+  const VALID_POSITIONS = new Set(["classic", "p1", "p2", "p3", "p4"]);
 
   const THEMES = {
     emerald: {
@@ -34,7 +37,7 @@
       bannerText: "#fff0a8",
       iconLight: "#fff0a8",
       iconMain: "#f5ce5b",
-      iconDark: "#e4b441",
+      iconDark: "#b58016",
       mosqueFill: "#031a0d",
       podium: {
         1: { topBg: "rgba(102, 74, 16, 0.94)", botBg: "rgba(44, 52, 16, 0.98)", border: "#f5ce5b", scoreColor: "#fff0a8" },
@@ -69,7 +72,7 @@
       bannerText: "#fff2b2",
       iconLight: "#fff2b2",
       iconMain: "#f3cc62",
-      iconDark: "#dfa938",
+      iconDark: "#9c6d14",
       mosqueFill: "#030a18",
       podium: {
         1: { topBg: "rgba(98, 72, 18, 0.94)", botBg: "rgba(24, 34, 62, 0.98)", border: "#f3cc62", scoreColor: "#fff2b2" },
@@ -102,8 +105,8 @@
       textPrimary: "#1e2b20",
       valueColor: "#8c5b08",
       bannerText: "#6e4706",
-      iconLight: "#b88014",
-      iconMain: "#9c6a0c",
+      iconLight: "#fff3cf",
+      iconMain: "#c79220",
       iconDark: "#7c5207",
       mosqueFill: "#cfb682",
       podium: {
@@ -139,7 +142,7 @@
       bannerText: "#fff0a8",
       iconLight: "#fff0a8",
       iconMain: "#f5cc5c",
-      iconDark: "#e0a938",
+      iconDark: "#9c6811",
       mosqueFill: "#180309",
       podium: {
         1: { topBg: "rgba(110, 74, 18, 0.94)", botBg: "rgba(58, 22, 24, 0.98)", border: "#f5cc5c", scoreColor: "#fff0a8" },
@@ -360,6 +363,7 @@
 
   const els = {
     posterShell: document.getElementById("poster-shell"),
+    positionSwitcher: document.getElementById("position-switcher"),
     themeSwitcher: document.getElementById("theme-switcher"),
     tabWeekly: document.getElementById("tab-weekly"),
     tabDaily: document.getElementById("tab-daily"),
@@ -432,6 +436,44 @@
       .replace(/"/g, "&quot;");
   }
 
+  /* ---------------- I3 Royal Ribbon Medals & Rosettes (SVG) ---------------- */
+
+  function createRibbonMedalSvg(rank, arabicDigits = true, cls = "podium-crown") {
+    const cfg = {
+      1: { ribbonL: "#dc2626", ribbonR: "#991b1b", light: "#fff6c2", mid: "#f5ce5b", dark: "#b58016", stroke: "#fff8d6" },
+      2: { ribbonL: "#3b82f6", ribbonR: "#1d4ed8", light: "#ffffff", mid: "#d4dde2", dark: "#8c99a1", stroke: "#ffffff" },
+      3: { ribbonL: "#f59e0b", ribbonR: "#b45309", light: "#ffd9b5", mid: "#d89660", dark: "#8f4e21", stroke: "#ffe2c6" },
+    }[rank] || { ribbonL: "#dc2626", ribbonR: "#991b1b", light: "#fff6c2", mid: "#f5ce5b", dark: "#b58016", stroke: "#fff8d6" };
+    const uid = `medal-${cls}-${rank}-${arabicDigits ? "ar" : "en"}`;
+    const label = arabicDigits ? formatArabicNumber(rank) : String(rank);
+    return `
+      <svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true">
+        <defs>
+          <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${cfg.light}" />
+            <stop offset="55%" stop-color="${cfg.mid}" />
+            <stop offset="100%" stop-color="${cfg.dark}" />
+          </linearGradient>
+        </defs>
+        <path d="M12,3 L21,3 L25,18 L17,18 Z" fill="${cfg.ribbonL}" />
+        <path d="M36,3 L27,3 L23,18 L31,18 Z" fill="${cfg.ribbonR}" />
+        <circle cx="24" cy="31" r="15.5" fill="url(#${uid})" stroke="${cfg.stroke}" stroke-width="2" />
+        <circle cx="24" cy="31" r="11.5" fill="none" stroke="${cfg.light}" stroke-width="1" opacity="0.7" />
+        <text x="24" y="36.5" text-anchor="middle" font-size="15" font-weight="900" fill="#163014">${escapeHtml(label)}</text>
+      </svg>
+    `;
+  }
+
+  function createRosetteSvg(cls = "streak-rosette") {
+    return `
+      <svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon class="svg-icon-main" points="12,1.8 14.9,5.1 19.2,4.7 19.8,9 23,11.9 20.3,15.3 21.1,19.6 16.8,20.4 14.2,23.2 12,20 9.8,23.2 7.2,20.4 2.9,19.6 3.7,15.3 1,11.9 4.2,9 4.8,4.7 9.1,5.1" />
+        <circle class="svg-icon-dark" cx="12" cy="12.4" r="5" />
+        <circle class="svg-icon-light" cx="12" cy="12.4" r="2.2" />
+      </svg>
+    `;
+  }
+
   function createFlagSvg(countryCode) {
     if (countryCode === "EG") {
       return `<svg viewBox="0 0 30 20" width="28" height="19" aria-hidden="true">
@@ -501,7 +543,11 @@
     els.grid.innerHTML = items
       .map((item, idx) => {
         const available = normalizeAvailability(item.availability);
-        const rank = item.rank ?? idx + 1;
+        const rank = Number(item.rank ?? idx + 1);
+        const rankBadgeHtml =
+          rank >= 1 && rank <= 3
+            ? `<span class="leader-medal-wrap">${createRibbonMedalSvg(rank, false, "leader-medal-svg")}</span>`
+            : `<span class="rank-badge">${escapeHtml(rank)}</span>`;
         const unavailableBadge = !available
           ? `<span class="unavailable-pill">${escapeHtml(item.unavailableText || "غير متوفر حالياً")}</span>`
           : "";
@@ -509,7 +555,7 @@
         return `
           <article class="leader-card ${available ? "" : "is-unavailable"}">
             <div class="leader-right">
-              <span class="rank-badge">${escapeHtml(rank)}</span>
+              ${rankBadgeHtml}
               <span class="flag-badge">${renderFlagOrIcon(item)}</span>
               <span class="leader-name">${escapeHtml(item.title)}</span>
               ${unavailableBadge}
@@ -529,31 +575,6 @@
 
   /* ---------------- Template 2: Daily Rendering ---------------- */
 
-  function createCrownSvg(rank) {
-    const fills = {
-      1: { light: "#fff5ba", mid: "#f5ce5b", dark: "#b67e12" },
-      2: { light: "#ffffff", mid: "#d4dde2", dark: "#8c99a1" },
-      3: { light: "#ffd9b5", mid: "#d89660", dark: "#8f4e21" },
-    }[rank] || { light: "#fff5ba", mid: "#f5ce5b", dark: "#b67e12" };
-    const gradId = `crownGrad-${rank}`;
-    return `
-      <svg class="podium-crown" viewBox="0 0 60 44" aria-hidden="true">
-        <defs>
-          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${fills.light}" />
-            <stop offset="55%" stop-color="${fills.mid}" />
-            <stop offset="100%" stop-color="${fills.dark}" />
-          </linearGradient>
-        </defs>
-        <path d="M8,34 L6,15 L19,24 L30,9 L41,24 L54,15 L52,34 Z" fill="url(#${gradId})" stroke="${fills.light}" stroke-width="1.4" stroke-linejoin="round" />
-        <rect x="8" y="34" width="44" height="5" rx="2.5" fill="url(#${gradId})" />
-        <circle cx="6" cy="13" r="2.8" fill="${fills.light}" />
-        <circle cx="30" cy="7" r="3.4" fill="${fills.light}" />
-        <circle cx="54" cy="13" r="2.8" fill="${fills.light}" />
-      </svg>
-    `;
-  }
-
   function createMiniLaurelSvg(side) {
     const isRight = side === "right";
     const path = isRight
@@ -569,14 +590,13 @@
     return `<svg class="podium-laurel" viewBox="0 0 26 48" aria-hidden="true"><path d="${path}" fill="none" stroke="#d9a42f" stroke-width="1.8" stroke-linecap="round"/>${leaves}</svg>`;
   }
 
-  function getOrderedPodium(top3) {
+  function getSortedTop3(top3) {
     const byRank = new Map();
     (top3 || []).forEach((item, idx) => {
       const r = Number(item.rank ?? idx + 1);
       byRank.set(r, { ...item, rank: r });
     });
-    // RTL grid places first item on the right (#3), middle in center (#1), third on the left (#2)
-    return [3, 1, 2].map((rank) => byRank.get(rank)).filter(Boolean);
+    return [1, 2, 3].map((rank) => byRank.get(rank)).filter(Boolean);
   }
 
   function renderDaily(data) {
@@ -597,13 +617,13 @@
     els.dailyStreaksTitle.textContent = data.streaksTitle || DEFAULT_DAILY_DATA.streaksTitle;
     els.dailyStreaksSubtitle.textContent = data.streaksSubtitle || DEFAULT_DAILY_DATA.streaksSubtitle;
 
-    const podium = getOrderedPodium(data.top3);
+    const podium = getSortedTop3(data.top3);
     els.dailyPodiumGrid.innerHTML = podium
       .map((entry) => {
         const isFirst = entry.rank === 1;
         return `
           <article class="podium-card podium-rank-${entry.rank}">
-            ${createCrownSvg(entry.rank)}
+            ${createRibbonMedalSvg(entry.rank, true, "podium-crown")}
             <div class="podium-inner">
               ${isFirst ? createMiniLaurelSvg("right") : ""}
               <div class="podium-text">
@@ -625,7 +645,7 @@
             const label = row.daysText || formatStreakDays(row.days);
             return `
               <div class="streak-row">
-                <span class="streak-name">${escapeHtml(row.name)}</span>
+                <span class="streak-name">${createRosetteSvg()}${escapeHtml(row.name)}</span>
                 <span class="streak-days-pill">${escapeHtml(label)}</span>
               </div>
             `;
@@ -634,7 +654,29 @@
       : `<div class="streak-row"><span class="streak-name">لا توجد بيانات متصلة</span></div>`;
   }
 
-  /* ---------------- Template & Theme Switching ---------------- */
+  /* ---------------- Template, Position & Theme Switching ---------------- */
+
+  function setActivePosition(posName, persist = true) {
+    const next = VALID_POSITIONS.has(posName) ? posName : "classic";
+    activePosition = next;
+    document.body.dataset.position = next;
+
+    if (els.positionSwitcher) {
+      els.positionSwitcher.querySelectorAll(".pos-chip").forEach((btn) => {
+        const match = btn.dataset.position === next;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-checked", String(match));
+      });
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem("salo-position", next);
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+  }
 
   function setActiveTheme(themeName, persist = true) {
     const next = Object.prototype.hasOwnProperty.call(THEMES, themeName) ? themeName : "emerald";
@@ -653,7 +695,7 @@
       try {
         localStorage.setItem("salo-theme", next);
       } catch (_) {
-        // Ignore storage errors in private/restricted mode
+        // Ignore storage errors
       }
     }
   }
@@ -689,7 +731,7 @@
     }
   }
 
-  /* ---------------- Canvas 2D Helpers & PNG Exporters ---------------- */
+  /* ---------------- Canvas 2D Helpers & I3 Icons ---------------- */
 
   function removeWhiteBackdrop(img) {
     const off = document.createElement("canvas");
@@ -800,7 +842,7 @@
     }
 
     ctx.restore();
-    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.strokeStyle = "rgba(180,180,180,0.4)";
     ctx.lineWidth = 1;
     roundRectPath(ctx, x, y, w, h, 3);
     ctx.stroke();
@@ -808,7 +850,7 @@
 
   function drawLantern(ctx, cx, topY) {
     ctx.save();
-    ctx.strokeStyle = "#f5ce5b";
+    ctx.strokeStyle = "#e5b73b";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(cx, 0);
@@ -832,7 +874,7 @@
     ctx.fillStyle = "rgba(255, 224, 130, 0.85)";
     roundRectPath(ctx, cx - 22, topY + 30, 44, 62, 5);
     ctx.fill();
-    ctx.strokeStyle = "#f5ce5b";
+    ctx.strokeStyle = "#e5b73b";
     ctx.lineWidth = 3;
     ctx.stroke();
 
@@ -849,22 +891,23 @@
 
   function drawAppEmblem(ctx, logoImg, cx, y, size = 148, theme = THEMES.emerald) {
     const x = cx - size / 2;
+    const r = Math.round(size * 0.22);
     if (logoImg) {
       ctx.save();
-      roundRectPath(ctx, x, y, size, size, 32);
+      roundRectPath(ctx, x, y, size, size, r);
       ctx.clip();
       ctx.drawImage(logoImg, x, y, size, size);
       ctx.restore();
       ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 3;
-      roundRectPath(ctx, x, y, size, size, 32);
+      roundRectPath(ctx, x, y, size, size, r);
       ctx.stroke();
     } else {
       const embGrad = ctx.createLinearGradient(x, y, x + size, y + size);
       embGrad.addColorStop(0, theme.emblemStops[0]);
       embGrad.addColorStop(1, theme.emblemStops[1]);
       ctx.fillStyle = embGrad;
-      roundRectPath(ctx, x, y, size, size, 32);
+      roundRectPath(ctx, x, y, size, size, r);
       ctx.fill();
       ctx.strokeStyle = theme.accentMain;
       ctx.lineWidth = 3;
@@ -890,7 +933,7 @@
     ctx.translate(cx, cy);
     ctx.scale(side === "right" ? scale : -scale, scale);
 
-    ctx.strokeStyle = "#d9a42f";
+    ctx.strokeStyle = "#c8921e";
     ctx.lineWidth = 3;
     ctx.lineCap = "round";
     ctx.beginPath();
@@ -913,7 +956,7 @@
       ctx.save();
       ctx.translate(lx, ly);
       ctx.rotate(rot);
-      ctx.fillStyle = idx % 2 === 0 ? "#f5ce5b" : "#e4b441";
+      ctx.fillStyle = idx % 2 === 0 ? "#ecc24c" : "#d49f2a";
       ctx.beginPath();
       ctx.ellipse(0, 0, 11, 5.2, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -922,56 +965,153 @@
     ctx.restore();
   }
 
-  function drawCanvasCrown(ctx, cx, cy, rank, scale = 1) {
-    const palette = {
-      1: ["#fff5ba", "#f5ce5b", "#b67e12"],
-      2: ["#ffffff", "#d4dde2", "#8c99a1"],
-      3: ["#ffd9b5", "#d89660", "#8f4e21"],
-    }[rank] || ["#fff5ba", "#f5ce5b", "#b67e12"];
+  // I3 Canvas Icons: Ribbon Medal, Rosette Seal, Hilal Calendar, Royal Crown
+  function drawCanvasRibbonMedal(ctx, cx, cy, rank, scale = 1, arabicDigits = true) {
+    const cfg = {
+      1: { ribL: "#dc2626", ribR: "#991b1b", c0: "#fff6c2", c1: "#f5ce5b", c2: "#b58016", stroke: "#fff8d6" },
+      2: { ribL: "#3b82f6", ribR: "#1d4ed8", c0: "#ffffff", c1: "#d4dde2", c2: "#8c99a1", stroke: "#ffffff" },
+      3: { ribL: "#f59e0b", ribR: "#b45309", c0: "#ffd9b5", c1: "#d89660", c2: "#8f4e21", stroke: "#ffe2c6" },
+    }[rank] || { ribL: "#dc2626", ribR: "#991b1b", c0: "#fff6c2", c1: "#f5ce5b", c2: "#b58016", stroke: "#fff8d6" };
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
 
-    const g = ctx.createLinearGradient(0, -24, 0, 14);
-    g.addColorStop(0, palette[0]);
-    g.addColorStop(0.55, palette[1]);
-    g.addColorStop(1, palette[2]);
-
-    ctx.fillStyle = g;
-    ctx.strokeStyle = palette[0];
-    ctx.lineWidth = 2;
-    ctx.lineJoin = "round";
+    ctx.fillStyle = cfg.ribL;
     ctx.beginPath();
-    ctx.moveTo(-26, 8);
-    ctx.lineTo(-29, -12);
-    ctx.lineTo(-14, -2);
-    ctx.lineTo(0, -20);
-    ctx.lineTo(14, -2);
-    ctx.lineTo(29, -12);
-    ctx.lineTo(26, 8);
+    ctx.moveTo(-16, -26);
+    ctx.lineTo(-4, -26);
+    ctx.lineTo(2, -6);
+    ctx.lineTo(-9, -6);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
-    roundRectPath(ctx, -26, 8, 52, 6, 3);
+    ctx.fillStyle = cfg.ribR;
+    ctx.beginPath();
+    ctx.moveTo(16, -26);
+    ctx.lineTo(4, -26);
+    ctx.lineTo(-2, -6);
+    ctx.lineTo(9, -6);
+    ctx.closePath();
     ctx.fill();
 
+    const g = ctx.createLinearGradient(0, -12, 0, 28);
+    g.addColorStop(0, cfg.c0);
+    g.addColorStop(0.55, cfg.c1);
+    g.addColorStop(1, cfg.c2);
+
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 8, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = cfg.stroke;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.strokeStyle = cfg.c0;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 8, 14, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#163014";
+    ctx.font = "900 19px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(arabicDigits ? formatArabicNumber(rank) : String(rank), 0, 9);
+    ctx.restore();
+  }
+
+  function drawCanvasRosette(ctx, cx, cy, r, theme) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const points = 18;
+    ctx.fillStyle = theme.iconMain;
+    ctx.beginPath();
+    for (let i = 0; i < points; i++) {
+      const ang = (i / points) * Math.PI * 2;
+      const rad = i % 2 === 0 ? r : r * 0.76;
+      const px = Math.cos(ang) * rad;
+      const py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = theme.iconDark;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = theme.iconLight;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCanvasCrownIcon(ctx, cx, cy, scale, theme) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = theme.iconMain;
+    ctx.beginPath();
+    ctx.moveTo(-16, 11);
+    ctx.lineTo(-19, -6);
+    ctx.lineTo(-8, 2);
+    ctx.lineTo(0, -12);
+    ctx.lineTo(8, 2);
+    ctx.lineTo(19, -6);
+    ctx.lineTo(16, 11);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = theme.iconLight;
+    roundRectPath(ctx, -16, 11, 32, 5, 2.5);
+    ctx.fill();
     [
-      [-29, -14, 3.2],
-      [0, -23, 4],
-      [29, -14, 3.2],
-    ].forEach(([px, py, r]) => {
-      ctx.fillStyle = palette[0];
+      [-19, -8, 2.6],
+      [0, -14, 3],
+      [19, -8, 2.6],
+    ].forEach(([px, py, rad]) => {
       ctx.beginPath();
-      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.restore();
   }
 
+  function drawCanvasHilalCalendar(ctx, cx, cy, scale, theme) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = theme.iconMain;
+    ctx.lineWidth = 2.6;
+    roundRectPath(ctx, -16, -13, 32, 28, 5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-16, -4);
+    ctx.lineTo(16, -4);
+    ctx.moveTo(-8, -17);
+    ctx.lineTo(-8, -10);
+    ctx.moveTo(8, -17);
+    ctx.lineTo(8, -10);
+    ctx.stroke();
+
+    // Crescent inside calendar
+    ctx.fillStyle = theme.iconMain;
+    ctx.beginPath();
+    ctx.arc(0, 5, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = theme.cardTop;
+    ctx.beginPath();
+    ctx.arc(2.6, 3.6, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawBottomMosqueAndPalms(ctx, width, height, theme = THEMES.emerald) {
-    // Sunset horizon glow
     const bottomGlow = ctx.createRadialGradient(width / 2, height, 20, width / 2, height, 520);
     bottomGlow.addColorStop(0, theme.bottomGlowInner);
     bottomGlow.addColorStop(0.55, theme.bottomGlowMid);
@@ -979,7 +1119,6 @@
     ctx.fillStyle = bottomGlow;
     ctx.fillRect(0, height - 280, width, 280);
 
-    // Mosque silhouette
     ctx.fillStyle = theme.mosqueFill;
     ctx.beginPath();
     ctx.moveTo(0, height);
@@ -1007,7 +1146,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Subtle palm silhouettes
     [130, 285, 795, 950].forEach((px) => {
       ctx.strokeStyle = theme.mosqueFill;
       ctx.lineWidth = 4;
@@ -1025,6 +1163,14 @@
     });
   }
 
+  function makePillGrad(ctx, y, h, theme) {
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, theme.pillStops[0]);
+    g.addColorStop(0.5, theme.pillStops[1]);
+    g.addColorStop(1, theme.pillStops[2]);
+    return g;
+  }
+
   function downloadCanvasPng(canvas, filename) {
     canvas.toBlob((blob) => {
       if (!blob) return;
@@ -1039,6 +1185,8 @@
     }, "image/png");
   }
 
+  /* ---------------- Weekly PNG Exporter (All 5 Positions + I3) ---------------- */
+
   async function exportWeeklyPng() {
     if (!weeklyData) return;
     els.exportPngBtn.disabled = true;
@@ -1046,18 +1194,28 @@
     try {
       await document.fonts.ready;
       const theme = THEMES[activeTheme] || THEMES.emerald;
+      const pos = activePosition;
       const items = weeklyData.items || [];
       const store = weeklyData.store || {};
       const logoSrc = store.logo || "assets/app-icon.png";
       const imageMap = await preloadImages(items, logoSrc);
+      const logoImg = imageMap.get(logoSrc);
 
       const width = 1080;
-      const singleCol = items.length <= 5;
+      const singleCol = pos === "p2" || pos === "p3" || items.length <= 5;
       const rowsPerCol = singleCol ? Math.max(1, items.length) : Math.ceil(items.length / 2);
       const rowHeight = 72;
       const rowGap = 14;
       const gridHeight = rowsPerCol * rowHeight + Math.max(0, rowsPerCol - 1) * rowGap;
-      const height = 760 + gridHeight + 250;
+
+      let startY = 684;
+      if (pos === "p1") startY = 540;
+      else if (pos === "p2") startY = 440;
+      else if (pos === "p3") startY = 170;
+      else if (pos === "p4") startY = 640;
+
+      const bodyBottom = pos === "p3" ? Math.max(startY + gridHeight, 720) : startY + gridHeight;
+      const height = bodyBottom + 270;
 
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -1075,132 +1233,274 @@
       topGlow.addColorStop(0, theme.topGlow);
       topGlow.addColorStop(1, "transparent");
       ctx.fillStyle = topGlow;
-      ctx.fillRect(0, 0, width, 540);
+      ctx.fillRect(0, 0, width, 520);
 
-      drawLantern(ctx, 110, 42);
-      drawLantern(ctx, width - 110, 42);
-      drawAppEmblem(ctx, imageMap.get(logoSrc), width / 2, 44, 148, theme);
+      drawLantern(ctx, 72, 34);
+      drawLantern(ctx, width - 72, 34);
 
-      const titleGrad = ctx.createLinearGradient(0, 220, 0, 290);
-      titleGrad.addColorStop(0, theme.titleStops[0]);
-      titleGrad.addColorStop(0.55, theme.titleStops[1]);
-      titleGrad.addColorStop(1, theme.titleStops[2]);
-      ctx.fillStyle = titleGrad;
-      ctx.font = "900 72px Cairo, sans-serif";
-      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(store.tagline || "الجولة الأسبوعية", width / 2, 255);
 
-      const pillGrad = ctx.createLinearGradient(0, 315, 0, 372);
-      pillGrad.addColorStop(0, theme.pillStops[0]);
-      pillGrad.addColorStop(0.5, theme.pillStops[1]);
-      pillGrad.addColorStop(1, theme.pillStops[2]);
-
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(90, 344);
-      ctx.lineTo(310, 344);
-      ctx.moveTo(width - 90, 344);
-      ctx.lineTo(width - 310, 344);
-      ctx.stroke();
-
-      ctx.fillStyle = pillGrad;
-      roundRectPath(ctx, 320, 314, 440, 60, 30);
-      ctx.fill();
-      ctx.strokeStyle = theme.pillBorder;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = theme.pillText;
-      ctx.font = "800 30px Cairo, sans-serif";
-      ctx.fillText(store.roundTitle || "", width / 2, 345);
-
-      const cardY = 408;
-      const cardH = 148;
-      const statGrad = ctx.createLinearGradient(0, cardY, 0, cardY + cardH);
-      statGrad.addColorStop(0, theme.cardTop);
-      statGrad.addColorStop(1, theme.cardBot);
-
-      ctx.fillStyle = statGrad;
-      roundRectPath(ctx, 430, cardY, 590, cardH, 24);
-      ctx.fill();
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.fillStyle = theme.valueColor;
-      ctx.font = "900 62px Cairo, sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(formatNumber(store.totalPrayers), 980, cardY + 58);
-      ctx.fillStyle = theme.textPrimary;
-      ctx.font = "700 30px Cairo, sans-serif";
-      ctx.fillText(store.currency || "صلاة على النبي ﷺ", 980, cardY + 112);
-
-      for (let a = 0; a < 10; a++) {
-        const ang = (a / 10) * Math.PI * 2;
-        ctx.fillStyle = theme.iconMain;
-        ctx.beginPath();
-        ctx.arc(510 + Math.cos(ang) * 34, cardY + 68 + Math.sin(ang) * 34, 6.5, 0, Math.PI * 2);
+      if (pos === "p3") {
+        // 2-Column Bento: Right panel (summary), Left panel (leaderboard)
+        const rPanelX = 680;
+        const rPanelW = 340;
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, rPanelX, 80, rPanelW, 590, 24);
         ctx.fill();
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawAppEmblem(ctx, logoImg, rPanelX + rPanelW / 2, 108, 118, theme);
+
+        const tGrad = ctx.createLinearGradient(0, 245, 0, 295);
+        tGrad.addColorStop(0, theme.titleStops[0]);
+        tGrad.addColorStop(0.55, theme.titleStops[1]);
+        tGrad.addColorStop(1, theme.titleStops[2]);
+        ctx.fillStyle = tGrad;
+        ctx.font = "900 40px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(store.tagline || "الجولة الأسبوعية", rPanelX + rPanelW / 2, 268, rPanelW - 30);
+
+        ctx.fillStyle = makePillGrad(ctx, 304, 48, theme);
+        roundRectPath(ctx, rPanelX + 26, 304, rPanelW - 52, 48, 24);
+        ctx.fill();
+        ctx.fillStyle = theme.pillText;
+        ctx.font = "800 22px Cairo, sans-serif";
+        ctx.fillText(store.roundTitle || "", rPanelX + rPanelW / 2, 329, rPanelW - 70);
+
+        // Stacked stat cards inside right panel
+        [
+          { y: 378, val: formatNumber(store.totalPrayers), lbl: store.currency || "صلاة على النبي ﷺ", icon: "crown" },
+          { y: 518, val: formatNumber(store.totalLovers), lbl: store.loversLabel || "محب", icon: "rosette" },
+        ].forEach((st) => {
+          ctx.fillStyle = theme.rowBg;
+          roundRectPath(ctx, rPanelX + 22, st.y, rPanelW - 44, 122, 18);
+          ctx.fill();
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          if (st.icon === "crown") drawCanvasCrownIcon(ctx, rPanelX + 64, st.y + 60, 1.1, theme);
+          else drawCanvasRosette(ctx, rPanelX + 64, st.y + 60, 20, theme);
+          ctx.fillStyle = theme.valueColor;
+          ctx.font = "900 38px Cairo, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(st.val, rPanelX + rPanelW - 42, st.y + 46, rPanelW - 130);
+          ctx.fillStyle = theme.textPrimary;
+          ctx.font = "700 22px Cairo, sans-serif";
+          ctx.fillText(st.lbl, rPanelX + rPanelW - 42, st.y + 88, rPanelW - 130);
+        });
+
+        // Left column section pill
+        ctx.fillStyle = makePillGrad(ctx, 84, 56, theme);
+        roundRectPath(ctx, 180, 84, 340, 56, 28);
+        ctx.fill();
+        ctx.fillStyle = theme.pillText;
+        ctx.textAlign = "center";
+        ctx.font = "900 30px Cairo, sans-serif";
+        ctx.fillText(store.sectionTitle || "العشرة الأوائل", 350, 113);
+      } else {
+        // Header for classic, p1, p2, p4
+        if (pos === "p1" || pos === "p2") {
+          // Split compact header
+          drawAppEmblem(ctx, logoImg, width - 190, 56, 112, theme);
+          const tGrad = ctx.createLinearGradient(0, 62, 0, 122);
+          tGrad.addColorStop(0, theme.titleStops[0]);
+          tGrad.addColorStop(0.55, theme.titleStops[1]);
+          tGrad.addColorStop(1, theme.titleStops[2]);
+          ctx.fillStyle = tGrad;
+          ctx.font = "900 54px Cairo, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(store.tagline || "الجولة الأسبوعية", width - 270, 88);
+
+          ctx.fillStyle = makePillGrad(ctx, 126, 48, theme);
+          roundRectPath(ctx, width - 620, 126, 350, 48, 24);
+          ctx.fill();
+          ctx.fillStyle = theme.pillText;
+          ctx.textAlign = "center";
+          ctx.font = "800 24px Cairo, sans-serif";
+          ctx.fillText(store.roundTitle || "", width - 445, 151);
+        } else if (pos === "p4") {
+          // Floating crest framed hero card
+          ctx.fillStyle = theme.frameBg;
+          roundRectPath(ctx, 110, 92, width - 220, 190, 26);
+          ctx.fill();
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          drawAppEmblem(ctx, logoImg, width / 2, 34, 108, theme);
+
+          const tGrad = ctx.createLinearGradient(0, 148, 0, 206);
+          tGrad.addColorStop(0, theme.titleStops[0]);
+          tGrad.addColorStop(0.55, theme.titleStops[1]);
+          tGrad.addColorStop(1, theme.titleStops[2]);
+          ctx.fillStyle = tGrad;
+          ctx.font = "900 54px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(store.tagline || "الجولة الأسبوعية", width / 2, 176);
+
+          ctx.fillStyle = makePillGrad(ctx, 212, 48, theme);
+          roundRectPath(ctx, 340, 212, 400, 48, 24);
+          ctx.fill();
+          ctx.fillStyle = theme.pillText;
+          ctx.font = "800 24px Cairo, sans-serif";
+          ctx.fillText(store.roundTitle || "", width / 2, 237);
+        } else {
+          // Classic header
+          drawAppEmblem(ctx, logoImg, width / 2, 44, 148, theme);
+          const titleGrad = ctx.createLinearGradient(0, 220, 0, 290);
+          titleGrad.addColorStop(0, theme.titleStops[0]);
+          titleGrad.addColorStop(0.55, theme.titleStops[1]);
+          titleGrad.addColorStop(1, theme.titleStops[2]);
+          ctx.fillStyle = titleGrad;
+          ctx.font = "900 72px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(store.tagline || "الجولة الأسبوعية", width / 2, 255);
+
+          ctx.strokeStyle = theme.accentMain;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(90, 344);
+          ctx.lineTo(310, 344);
+          ctx.moveTo(width - 90, 344);
+          ctx.lineTo(width - 310, 344);
+          ctx.stroke();
+
+          ctx.fillStyle = makePillGrad(ctx, 314, 60, theme);
+          roundRectPath(ctx, 320, 314, 440, 60, 30);
+          ctx.fill();
+          ctx.strokeStyle = theme.pillBorder;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = theme.pillText;
+          ctx.font = "800 30px Cairo, sans-serif";
+          ctx.fillText(store.roundTitle || "", width / 2, 345);
+        }
+
+        // Stats section for classic, p1, p2, p4
+        if (pos === "p2") {
+          const stripY = 216;
+          ctx.fillStyle = theme.frameBg;
+          roundRectPath(ctx, 90, stripY, width - 180, 92, 46);
+          ctx.fill();
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          drawCanvasCrownIcon(ctx, 910, stripY + 46, 1.05, theme);
+          ctx.fillStyle = theme.valueColor;
+          ctx.font = "900 38px Cairo, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(formatNumber(store.totalPrayers), 875, stripY + 47);
+          ctx.fillStyle = theme.textPrimary;
+          ctx.font = "700 24px Cairo, sans-serif";
+          ctx.fillText(store.currency || "صلاة على النبي ﷺ", 670, stripY + 47);
+
+          ctx.strokeStyle = theme.divider;
+          ctx.beginPath();
+          ctx.moveTo(430, stripY + 18);
+          ctx.lineTo(430, stripY + 74);
+          ctx.stroke();
+
+          drawCanvasRosette(ctx, 380, stripY + 46, 18, theme);
+          ctx.fillStyle = theme.valueColor;
+          ctx.font = "900 38px Cairo, sans-serif";
+          ctx.fillText(formatNumber(store.totalLovers), 345, stripY + 47);
+          ctx.fillStyle = theme.textPrimary;
+          ctx.font = "700 24px Cairo, sans-serif";
+          ctx.fillText(store.loversLabel || "محب", 240, stripY + 47);
+        } else {
+          const cardY = pos === "p1" ? 216 : pos === "p4" ? 326 : 408;
+          const cardH = 148;
+          const statGrad = ctx.createLinearGradient(0, cardY, 0, cardY + cardH);
+          statGrad.addColorStop(0, theme.cardTop);
+          statGrad.addColorStop(1, theme.cardBot);
+
+          ctx.fillStyle = statGrad;
+          roundRectPath(ctx, 430, cardY, 590, cardH, 24);
+          ctx.fill();
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = theme.valueColor;
+          ctx.font = "900 60px Cairo, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(formatNumber(store.totalPrayers), 980, cardY + 58);
+          ctx.fillStyle = theme.textPrimary;
+          ctx.font = "700 30px Cairo, sans-serif";
+          ctx.fillText(store.currency || "صلاة على النبي ﷺ", 980, cardY + 112);
+
+          if (pos === "p4") {
+            ctx.fillStyle = theme.frameBg;
+            roundRectPath(ctx, 948, cardY - 22, 52, 44, 12);
+            ctx.fill();
+            ctx.strokeStyle = theme.accentMain;
+            ctx.stroke();
+            drawCanvasCrownIcon(ctx, 974, cardY, 0.85, theme);
+          } else {
+            drawCanvasCrownIcon(ctx, 510, cardY + 74, 1.55, theme);
+          }
+
+          ctx.fillStyle = statGrad;
+          roundRectPath(ctx, 60, cardY, 344, cardH, 24);
+          ctx.fill();
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = theme.valueColor;
+          ctx.font = "900 60px Cairo, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(formatNumber(store.totalLovers), 368, cardY + 58);
+          ctx.fillStyle = theme.textPrimary;
+          ctx.font = "700 30px Cairo, sans-serif";
+          ctx.fillText(store.loversLabel || "محب", 368, cardY + 112);
+
+          if (pos === "p4") {
+            ctx.fillStyle = theme.frameBg;
+            roundRectPath(ctx, 332, cardY - 22, 52, 44, 12);
+            ctx.fill();
+            ctx.strokeStyle = theme.accentMain;
+            ctx.stroke();
+            drawCanvasRosette(ctx, 358, cardY, 14, theme);
+          } else {
+            drawCanvasRosette(ctx, 138, cardY + 74, 28, theme);
+          }
+        }
+
+        // Section Header
+        const secY = startY - 88;
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, secY + 30);
+        ctx.lineTo(340, secY + 30);
+        ctx.moveTo(width - 60, secY + 30);
+        ctx.lineTo(width - 340, secY + 30);
+        ctx.stroke();
+
+        ctx.fillStyle = makePillGrad(ctx, secY, 60, theme);
+        roundRectPath(ctx, 350, secY, 380, 60, 30);
+        ctx.fill();
+        ctx.strokeStyle = theme.pillBorder;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = theme.pillText;
+        ctx.textAlign = "center";
+        ctx.font = "900 34px Cairo, sans-serif";
+        ctx.fillText(store.sectionTitle || "العشرة الأوائل", width / 2, secY + 32);
       }
 
-      ctx.fillStyle = statGrad;
-      roundRectPath(ctx, 60, cardY, 344, cardH, 24);
-      ctx.fill();
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.fillStyle = theme.valueColor;
-      ctx.font = "900 62px Cairo, sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(formatNumber(store.totalLovers), 368, cardY + 58);
-      ctx.fillStyle = theme.textPrimary;
-      ctx.font = "700 30px Cairo, sans-serif";
-      ctx.fillText(store.loversLabel || "محب", 368, cardY + 112);
-
-      ctx.fillStyle = theme.iconMain;
-      ctx.beginPath();
-      ctx.arc(138, cardY + 56, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(138, cardY + 98, 26, Math.PI, 0);
-      ctx.fill();
-
-      const secY = 594;
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(60, secY + 30);
-      ctx.lineTo(340, secY + 30);
-      ctx.moveTo(width - 60, secY + 30);
-      ctx.lineTo(width - 340, secY + 30);
-      ctx.stroke();
-
-      const secPillGrad = ctx.createLinearGradient(0, secY, 0, secY + 60);
-      secPillGrad.addColorStop(0, theme.pillStops[0]);
-      secPillGrad.addColorStop(0.5, theme.pillStops[1]);
-      secPillGrad.addColorStop(1, theme.pillStops[2]);
-      ctx.fillStyle = secPillGrad;
-      roundRectPath(ctx, 350, secY, 380, 60, 30);
-      ctx.fill();
-      ctx.strokeStyle = theme.pillBorder;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = theme.pillText;
-      ctx.textAlign = "center";
-      ctx.font = "900 34px Cairo, sans-serif";
-      ctx.fillText(store.sectionTitle || "العشرة الأوائل", width / 2, secY + 32);
-
-      const startY = 684;
-      const colW = singleCol ? 720 : 468;
-      const rightColX = singleCol ? (width - colW) / 2 : width - 60 - colW;
+      // Leaderboard Rows (with I3 Ribbon Medals for Ranks 1-3)
+      const colW = pos === "p3" ? 590 : pos === "p2" ? 960 : singleCol ? 720 : 468;
+      const rightColX = pos === "p3" ? 60 : singleCol ? (width - colW) / 2 : width - 60 - colW;
       const leftColX = 60;
 
       items.forEach((item, idx) => {
         const available = normalizeAvailability(item.availability);
+        const rank = Number(item.rank ?? idx + 1);
         const isFirstCol = idx < rowsPerCol;
         const rowIndex = isFirstCol ? idx : idx - rowsPerCol;
         const x = isFirstCol ? rightColX : leftColX;
@@ -1216,19 +1516,22 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        const rankX = x + colW - 34;
+        const rankX = x + colW - 36;
         const rankY = y + rowHeight / 2;
-        ctx.fillStyle = theme.pillStops[1];
-        ctx.beginPath();
-        ctx.arc(rankX, rankY, 20, 0, Math.PI * 2);
-        ctx.fill();
+        if (rank >= 1 && rank <= 3) {
+          drawCanvasRibbonMedal(ctx, rankX, rankY - 4, rank, 0.88, false);
+        } else {
+          ctx.fillStyle = theme.pillStops[1];
+          ctx.beginPath();
+          ctx.arc(rankX, rankY, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = theme.pillText;
+          ctx.font = "900 22px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(String(rank), rankX, rankY + 1);
+        }
 
-        ctx.fillStyle = theme.pillText;
-        ctx.font = "900 22px Cairo, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(String(item.rank ?? idx + 1), rankX, rankY + 1);
-
-        const flagX = rankX - 66;
+        const flagX = rankX - 68;
         const flagY = rankY - 12;
         const preloaded = imageMap.get(item.icon);
         if (preloaded) {
@@ -1240,7 +1543,7 @@
         ctx.fillStyle = theme.textPrimary;
         ctx.font = "700 24px Cairo, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(item.title || "", flagX - 12, rankY + 1, 205);
+        ctx.fillText(item.title || "", flagX - 12, rankY + 1, colW - 255);
 
         ctx.fillStyle = theme.valueColor;
         ctx.font = "800 26px Cairo, sans-serif";
@@ -1250,12 +1553,8 @@
         ctx.restore();
       });
 
-      const footerY = startY + gridHeight + 34;
-      const footerGrad = ctx.createLinearGradient(0, footerY, 0, footerY + 114);
-      footerGrad.addColorStop(0, theme.pillStops[0]);
-      footerGrad.addColorStop(0.5, theme.pillStops[1]);
-      footerGrad.addColorStop(1, theme.pillStops[2]);
-      ctx.fillStyle = footerGrad;
+      const footerY = bodyBottom + 34;
+      ctx.fillStyle = makePillGrad(ctx, footerY, 114, theme);
       roundRectPath(ctx, 110, footerY, width - 220, 114, 28);
       ctx.fill();
       ctx.strokeStyle = theme.pillBorder;
@@ -1272,11 +1571,13 @@
 
       drawBottomMosqueAndPalms(ctx, width, height, theme);
       const dateStr = new Date().toISOString().slice(0, 10);
-      downloadCanvasPng(canvas, `salo-weekly-${activeTheme}-${dateStr}.png`);
+      downloadCanvasPng(canvas, `salo-weekly-${pos}-${activeTheme}-${dateStr}.png`);
     } finally {
       els.exportPngBtn.disabled = false;
     }
   }
+
+  /* ---------------- Daily PNG Exporter (All 5 Positions + I3) ---------------- */
 
   async function exportDailyPng() {
     if (!dailyData) return;
@@ -1285,22 +1586,40 @@
     try {
       await document.fonts.ready;
       const theme = THEMES[activeTheme] || THEMES.emerald;
+      const pos = activePosition;
       const logoSrc = dailyData.logo || "assets/app-icon.png";
       const imageMap = await preloadImages([], logoSrc);
+      const logoImg = imageMap.get(logoSrc);
 
       const width = 1080;
       const streaks = dailyData.streaks || [];
       const rowH = 56;
-      const streaksCardH = Math.max(1, streaks.length) * rowH;
-      const streaksCardY = 936;
-      const height = Math.max(1290, streaksCardY + streaksCardH + 120);
+      const streaksCount = Math.max(1, streaks.length);
+
+      let bodyStartY = 588;
+      if (pos === "p1") bodyStartY = 368;
+      else if (pos === "p2") bodyStartY = 304;
+      else if (pos === "p3") bodyStartY = 340;
+      else if (pos === "p4") bodyStartY = 486;
+
+      let totalContentBottom = 1200;
+      if (pos === "p2") {
+        const chipRows = Math.ceil(streaksCount / 2);
+        totalContentBottom = bodyStartY + 390 + chipRows * 72;
+      } else if (pos === "p3") {
+        const leftH = 110 + streaksCount * rowH;
+        const rightH = 420;
+        totalContentBottom = bodyStartY + Math.max(leftH, rightH);
+      } else {
+        totalContentBottom = bodyStartY + 350 + streaksCount * rowH;
+      }
+      const height = Math.max(1060, totalContentBottom + 140);
 
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
 
-      // Theme background gradient
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
       bgGrad.addColorStop(0, theme.dailyBgStops[0]);
       bgGrad.addColorStop(0.5, theme.dailyBgStops[1]);
@@ -1308,7 +1627,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle dot pattern above the arch
       ctx.fillStyle = theme.patternDot;
       for (let gx = 20; gx < width; gx += 44) {
         for (let gy = 18; gy < 200; gy += 44) {
@@ -1321,11 +1639,11 @@
       // Top Islamic Arch
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(0, 175);
-      ctx.bezierCurveTo(140, 175, 215, 138, 280, 96);
-      ctx.bezierCurveTo(355, 48, 445, 38, 540, 16);
-      ctx.bezierCurveTo(635, 38, 725, 48, 800, 96);
-      ctx.bezierCurveTo(865, 138, 940, 175, width, 175);
+      ctx.moveTo(0, 165);
+      ctx.bezierCurveTo(140, 165, 215, 130, 280, 90);
+      ctx.bezierCurveTo(355, 44, 445, 36, 540, 14);
+      ctx.bezierCurveTo(635, 36, 725, 44, 800, 90);
+      ctx.bezierCurveTo(865, 130, 940, 165, width, 165);
       ctx.lineTo(width, 0);
       ctx.lineTo(0, 0);
       ctx.closePath();
@@ -1337,334 +1655,278 @@
       archGrad.addColorStop(0.5, theme.archStops[1]);
       archGrad.addColorStop(1, theme.archStops[2]);
       ctx.strokeStyle = archGrad;
-      ctx.lineWidth = 4.5;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(0, 175);
-      ctx.bezierCurveTo(140, 175, 215, 138, 280, 96);
-      ctx.bezierCurveTo(355, 48, 445, 38, 540, 16);
-      ctx.bezierCurveTo(635, 38, 725, 48, 800, 96);
-      ctx.bezierCurveTo(865, 138, 940, 175, width, 175);
+      ctx.moveTo(0, 165);
+      ctx.bezierCurveTo(140, 165, 215, 130, 280, 90);
+      ctx.bezierCurveTo(355, 44, 445, 36, 540, 14);
+      ctx.bezierCurveTo(635, 36, 725, 44, 800, 90);
+      ctx.bezierCurveTo(865, 130, 940, 165, width, 165);
       ctx.stroke();
       ctx.restore();
 
-      // Hanging Lanterns
-      drawLantern(ctx, 110, 48);
-      drawLantern(ctx, width - 110, 48);
-
-      // App Emblem
-      drawAppEmblem(ctx, imageMap.get(logoSrc), width / 2, 28, 126, theme);
-
-      // Ornate Date Banner
-      const dateY = 198;
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(120, dateY);
-      ctx.lineTo(290, dateY);
-      ctx.moveTo(width - 120, dateY);
-      ctx.lineTo(width - 290, dateY);
-      ctx.stroke();
-
-      ctx.fillStyle = theme.frameBg;
-      roundRectPath(ctx, 290, dateY - 24, 500, 48, 14);
-      ctx.fill();
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      drawDiamond(ctx, 310, dateY, 6, theme.diamondColor);
-      drawDiamond(ctx, width - 310, dateY, 6, theme.diamondColor);
-
-      ctx.fillStyle = theme.textPrimary;
-      ctx.font = "800 28px Cairo, sans-serif";
-      ctx.textAlign = "center";
+      drawLantern(ctx, 64, 38);
+      drawLantern(ctx, width - 64, 38);
       ctx.textBaseline = "middle";
-      ctx.fillText(dailyData.dateTitle || "", width / 2, dateY + 1);
 
-      // Hero Total + Laurels
-      drawCanvasLaurel(ctx, 792, 304, "right", 1.15);
-      drawCanvasLaurel(ctx, 288, 304, "left", 1.15);
+      // 1. Header Variants
+      if (pos === "p1" || pos === "p2" || pos === "p3") {
+        drawAppEmblem(ctx, logoImg, width - 165, 52, 98, theme);
 
-      const heroGrad = ctx.createLinearGradient(0, 232, 0, 336);
-      heroGrad.addColorStop(0, theme.titleStops[0]);
-      heroGrad.addColorStop(0.55, theme.titleStops[1]);
-      heroGrad.addColorStop(1, theme.titleStops[2]);
-      ctx.fillStyle = heroGrad;
-      ctx.font = "900 112px Cairo, sans-serif";
-      ctx.fillText(formatArabicNumber(dailyData.dayTotal), width / 2, 288);
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, width - 645, 76, 410, 48, 14);
+        ctx.fill();
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawDiamond(ctx, width - 625, 100, 5, theme.diamondColor);
+        drawDiamond(ctx, width - 255, 100, 5, theme.diamondColor);
 
-      ctx.fillStyle = theme.textPrimary;
-      ctx.font = "800 34px Cairo, sans-serif";
-      ctx.fillText(dailyData.heroLabel || "صلاة على النبي ﷺ", width / 2, 360);
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "800 23px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dailyData.dateTitle || "", width - 440, 101, 340);
 
-      // 3 Stat Cards (RTL: Right=Week, Center=AllTime, Left=Lovers)
-      const statY = 408;
-      const statW = 304;
-      const statH = 148;
-      const rightX = width - 60 - statW;
-      const centerX = (width - statW) / 2;
-      const leftX = 60;
+        const heroGrad = ctx.createLinearGradient(0, 52, 0, 125);
+        heroGrad.addColorStop(0, theme.titleStops[0]);
+        heroGrad.addColorStop(0.55, theme.titleStops[1]);
+        heroGrad.addColorStop(1, theme.titleStops[2]);
+        ctx.fillStyle = heroGrad;
+        ctx.font = "900 72px Cairo, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(formatArabicNumber(dailyData.dayTotal), 120, 88);
 
-      const statCards = [
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "800 25px Cairo, sans-serif";
+        ctx.fillText(dailyData.heroLabel || "صلاة على النبي ﷺ", 120, 138);
+
+        ctx.strokeStyle = theme.divider;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(60, 174);
+        ctx.lineTo(width - 60, 174);
+        ctx.stroke();
+      } else if (pos === "p4") {
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, 90, 88, width - 180, 186, 26);
+        ctx.fill();
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawAppEmblem(ctx, logoImg, width / 2, 30, 104, theme);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "800 24px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dailyData.dateTitle || "", width / 2, 158);
+
+        const heroGrad = ctx.createLinearGradient(0, 178, 0, 250);
+        heroGrad.addColorStop(0, theme.titleStops[0]);
+        heroGrad.addColorStop(0.55, theme.titleStops[1]);
+        heroGrad.addColorStop(1, theme.titleStops[2]);
+        ctx.fillStyle = heroGrad;
+        ctx.font = "900 68px Cairo, sans-serif";
+        ctx.fillText(`${formatArabicNumber(dailyData.dayTotal)}`, width / 2 + 95, 222);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "800 28px Cairo, sans-serif";
+        ctx.fillText(dailyData.heroLabel || "صلاة على النبي ﷺ", width / 2 - 125, 224);
+      } else {
+        // Classic centered header
+        drawAppEmblem(ctx, logoImg, width / 2, 28, 126, theme);
+
+        const dateY = 198;
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(120, dateY);
+        ctx.lineTo(290, dateY);
+        ctx.moveTo(width - 120, dateY);
+        ctx.lineTo(width - 290, dateY);
+        ctx.stroke();
+
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, 290, dateY - 24, 500, 48, 14);
+        ctx.fill();
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawDiamond(ctx, 310, dateY, 6, theme.diamondColor);
+        drawDiamond(ctx, width - 310, dateY, 6, theme.diamondColor);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "800 28px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dailyData.dateTitle || "", width / 2, dateY + 1);
+
+        drawCanvasLaurel(ctx, 792, 304, "right", 1.15);
+        drawCanvasLaurel(ctx, 288, 304, "left", 1.15);
+
+        const heroGrad = ctx.createLinearGradient(0, 232, 0, 336);
+        heroGrad.addColorStop(0, theme.titleStops[0]);
+        heroGrad.addColorStop(0.55, theme.titleStops[1]);
+        heroGrad.addColorStop(1, theme.titleStops[2]);
+        ctx.fillStyle = heroGrad;
+        ctx.font = "900 112px Cairo, sans-serif";
+        ctx.fillText(formatArabicNumber(dailyData.dayTotal), width / 2, 288);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "800 34px Cairo, sans-serif";
+        ctx.fillText(dailyData.heroLabel || "صلاة على النبي ﷺ", width / 2, 360);
+      }
+
+      // 2. Stat Row Variants (with I3 Icons: Hilal Calendar, Crown, Rosette)
+      const statDefs = [
         {
-          x: rightX,
           value: formatArabicNumber(dailyData.weekTotal),
           label: dailyData.weekLabel || "الأسبوع",
-          drawIcon: (cx, cy) => {
-            ctx.strokeStyle = theme.iconLight;
-            ctx.lineWidth = 2.6;
-            roundRectPath(ctx, cx - 18, cy - 14, 36, 30, 5);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(cx - 18, cy - 4);
-            ctx.lineTo(cx + 18, cy - 4);
-            ctx.moveTo(cx - 9, cy - 18);
-            ctx.lineTo(cx - 9, cy - 11);
-            ctx.moveTo(cx + 9, cy - 18);
-            ctx.lineTo(cx + 9, cy - 11);
-            ctx.stroke();
-            ctx.fillStyle = theme.iconMain;
-            [-10, 0, 10].forEach((dx) => {
-              ctx.fillRect(cx + dx - 3, cy + 2, 5, 5);
-              ctx.fillRect(cx + dx - 3, cy + 9, 5, 5);
-            });
-          },
+          draw: (cx, cy, sc) => drawCanvasHilalCalendar(ctx, cx, cy, sc, theme),
         },
         {
-          x: centerX,
           value: formatArabicNumber(dailyData.allTimeTotal),
           label: dailyData.allTimeLabel || "الإجمالي",
-          drawIcon: (cx, cy) => {
-            ctx.fillStyle = theme.iconDark;
-            ctx.fillRect(cx - 17, cy + 2, 8, 14);
-            ctx.fillStyle = theme.iconMain;
-            ctx.fillRect(cx - 4, cy - 7, 8, 23);
-            ctx.fillStyle = theme.iconLight;
-            ctx.fillRect(cx + 9, cy - 16, 8, 32);
-          },
+          draw: (cx, cy, sc) => drawCanvasCrownIcon(ctx, cx, cy, sc, theme),
         },
         {
-          x: leftX,
           value: formatArabicNumber(dailyData.playerCount),
           label: dailyData.loversLabel || "محب",
-          drawIcon: (cx, cy) => {
-            ctx.fillStyle = theme.iconDark;
-            ctx.beginPath();
-            ctx.arc(cx - 13, cy - 4, 5.5, 0, Math.PI * 2);
-            ctx.arc(cx + 13, cy - 4, 5.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(cx - 13, cy + 14, 9, Math.PI, 0);
-            ctx.arc(cx + 13, cy + 14, 9, Math.PI, 0);
-            ctx.fill();
-            ctx.fillStyle = theme.iconLight;
-            ctx.beginPath();
-            ctx.arc(cx, cy - 8, 7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(cx, cy + 16, 13, Math.PI, 0);
-            ctx.fill();
-          },
+          draw: (cx, cy, sc) => drawCanvasRosette(ctx, cx, cy, 17 * sc, theme),
         },
       ];
 
-      statCards.forEach((card) => {
-        const g = ctx.createLinearGradient(0, statY, 0, statY + statH);
-        g.addColorStop(0, theme.cardTop);
-        g.addColorStop(1, theme.cardBot);
-        ctx.fillStyle = g;
-        roundRectPath(ctx, card.x, statY, statW, statH, 20);
+      if (pos === "p2") {
+        const stripY = 196;
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, 60, stripY, width - 120, 80, 40);
         ctx.fill();
         ctx.strokeStyle = theme.cardBorder;
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        card.drawIcon(card.x + statW / 2, statY + 34);
+        const segW = (width - 120) / 3;
+        statDefs.forEach((sd, i) => {
+          const sx = width - 60 - (i + 1) * segW;
+          if (i > 0) {
+            ctx.strokeStyle = theme.divider;
+            ctx.beginPath();
+            ctx.moveTo(sx + segW, stripY + 16);
+            ctx.lineTo(sx + segW, stripY + 64);
+            ctx.stroke();
+          }
+          sd.draw(sx + segW - 38, stripY + 40, 0.85);
+          ctx.fillStyle = theme.valueColor;
+          ctx.font = "900 26px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${sd.value}  ${sd.label}`, sx + segW / 2 - 14, stripY + 41, segW - 76);
+        });
+      } else {
+        const statY = pos === "p1" || pos === "p3" ? 198 : pos === "p4" ? 308 : 408;
+        const statH = pos === "p1" || pos === "p3" ? 120 : 148;
+        const statW = 304;
+        const xs = [width - 60 - statW, (width - statW) / 2, 60];
 
-        ctx.fillStyle = theme.valueColor;
-        ctx.font = "900 36px Cairo, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(card.value, card.x + statW / 2, statY + 86, statW - 24);
+        statDefs.forEach((sd, i) => {
+          const x = xs[i];
+          const g = ctx.createLinearGradient(0, statY, 0, statY + statH);
+          g.addColorStop(0, theme.cardTop);
+          g.addColorStop(1, theme.cardBot);
+          ctx.fillStyle = g;
+          roundRectPath(ctx, x, statY, statW, statH, 20);
+          ctx.fill();
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 2;
+          ctx.stroke();
 
-        ctx.fillStyle = theme.textPrimary;
-        ctx.font = "700 23px Cairo, sans-serif";
-        ctx.fillText(card.label, card.x + statW / 2, statY + 124, statW - 24);
-      });
+          if (pos === "p1" || pos === "p3") {
+            sd.draw(x + 48, statY + statH / 2, 1.1);
+            ctx.fillStyle = theme.valueColor;
+            ctx.font = "900 32px Cairo, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(sd.value, x + statW - 22, statY + 44, statW - 96);
+            ctx.fillStyle = theme.textPrimary;
+            ctx.font = "700 21px Cairo, sans-serif";
+            ctx.fillText(sd.label, x + statW - 22, statY + 86, statW - 96);
+          } else if (pos === "p4") {
+            ctx.fillStyle = theme.frameBg;
+            roundRectPath(ctx, x + statW - 64, statY - 20, 46, 40, 10);
+            ctx.fill();
+            ctx.strokeStyle = theme.accentMain;
+            ctx.stroke();
+            sd.draw(x + statW - 41, statY, 0.78);
 
-      // Podium Header ("متصدرو الجولة")
-      const podHeaderY = 588;
-      const goldPillGrad = ctx.createLinearGradient(0, podHeaderY, 0, podHeaderY + 50);
-      goldPillGrad.addColorStop(0, theme.pillStops[0]);
-      goldPillGrad.addColorStop(0.5, theme.pillStops[1]);
-      goldPillGrad.addColorStop(1, theme.pillStops[2]);
+            ctx.fillStyle = theme.valueColor;
+            ctx.font = "900 36px Cairo, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(sd.value, x + statW / 2, statY + 66, statW - 24);
+            ctx.fillStyle = theme.textPrimary;
+            ctx.font = "700 23px Cairo, sans-serif";
+            ctx.fillText(sd.label, x + statW / 2, statY + 112, statW - 24);
+          } else {
+            sd.draw(x + statW / 2, statY + 34, 1.05);
+            ctx.fillStyle = theme.valueColor;
+            ctx.font = "900 36px Cairo, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(sd.value, x + statW / 2, statY + 86, statW - 24);
+            ctx.fillStyle = theme.textPrimary;
+            ctx.font = "700 23px Cairo, sans-serif";
+            ctx.fillText(sd.label, x + statW / 2, statY + 124, statW - 24);
+          }
+        });
+      }
 
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(60, podHeaderY + 25);
-      ctx.lineTo(350, podHeaderY + 25);
-      ctx.moveTo(width - 60, podHeaderY + 25);
-      ctx.lineTo(width - 350, podHeaderY + 25);
-      ctx.stroke();
-
-      ctx.fillStyle = goldPillGrad;
-      roundRectPath(ctx, 360, podHeaderY, 360, 50, 25);
-      ctx.fill();
-      ctx.strokeStyle = theme.pillBorder;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = theme.pillText;
-      ctx.font = "900 30px Cairo, sans-serif";
-      ctx.fillText(dailyData.podiumTitle || "متصدرو الجولة", width / 2, podHeaderY + 26);
-
-      // Podium Cards (Right=#3, Center=#1, Left=#2)
       const byRank = new Map((dailyData.top3 || []).map((e) => [Number(e.rank), e]));
-      const podiumBottomY = 824;
-      const podiumSpecs = [
-        {
-          rank: 3,
-          x: width - 60 - 278,
-          w: 278,
-          h: 130,
-          ...theme.podium[3],
-          badgeColors: ["#f3bd8d", "#c97f46", "#8e4f20"],
-        },
-        {
-          rank: 1,
-          x: (width - 344) / 2,
-          w: 344,
-          h: 162,
-          ...theme.podium[1],
-          badgeColors: ["#fff1aa", "#e5b73b", "#b58016"],
-        },
-        {
-          rank: 2,
-          x: 60,
-          w: 278,
-          h: 130,
-          ...theme.podium[2],
-          badgeColors: ["#ffffff", "#c8d3d9", "#8d9aa2"],
-        },
-      ];
 
-      podiumSpecs.forEach((spec) => {
-        const entry = byRank.get(spec.rank);
+      // Helper to draw a horizontal medal podium card (used in P2 and P3)
+      const drawHorizontalMedalCard = (rank, x, y, w, h) => {
+        const entry = byRank.get(rank);
         if (!entry) return;
-        const y = podiumBottomY - spec.h;
-        const cx = spec.x + spec.w / 2;
-
-        const pg = ctx.createLinearGradient(0, y, 0, y + spec.h);
-        pg.addColorStop(0, spec.topBg);
-        pg.addColorStop(1, spec.botBg);
+        const pTheme = theme.podium[rank];
+        const pg = ctx.createLinearGradient(0, y, 0, y + h);
+        pg.addColorStop(0, pTheme.topBg);
+        pg.addColorStop(1, pTheme.botBg);
         ctx.fillStyle = pg;
-        roundRectPath(ctx, spec.x, y, spec.w, spec.h, 22);
+        roundRectPath(ctx, x, y, w, h, 18);
         ctx.fill();
-        ctx.strokeStyle = spec.border;
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = pTheme.border;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
-        drawCanvasCrown(ctx, cx, y - 14, spec.rank, spec.rank === 1 ? 1.15 : 0.95);
-
-        if (spec.rank === 1) {
-          drawCanvasLaurel(ctx, cx + 124, y + spec.h / 2 - 4, "right", 0.56);
-          drawCanvasLaurel(ctx, cx - 124, y + spec.h / 2 - 4, "left", 0.56);
-        }
+        drawCanvasRibbonMedal(ctx, x + w - 42, y + h / 2 - 4, rank, 0.92, true);
 
         ctx.fillStyle = theme.textPrimary;
-        ctx.font = spec.rank === 1 ? "800 32px Cairo, sans-serif" : "800 28px Cairo, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(entry.name || "", cx, y + (spec.rank === 1 ? 54 : 44), spec.w - (spec.rank === 1 ? 86 : 30));
+        ctx.font = rank === 1 ? "800 30px Cairo, sans-serif" : "800 26px Cairo, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(entry.name || "", x + w - 80, y + h / 2 + 1, w - 230);
 
-        ctx.fillStyle = spec.scoreColor;
-        ctx.font = spec.rank === 1 ? "900 38px Cairo, sans-serif" : "900 32px Cairo, sans-serif";
-        ctx.fillText(formatArabicNumber(entry.total), cx, y + (spec.rank === 1 ? 104 : 88));
+        ctx.fillStyle = pTheme.scoreColor;
+        ctx.font = rank === 1 ? "900 34px Cairo, sans-serif" : "900 28px Cairo, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(formatArabicNumber(entry.total), x + 24, y + h / 2 + 1);
+      };
 
-        // Bottom rank circle badge
-        const bgBadge = ctx.createLinearGradient(0, podiumBottomY - 20, 0, podiumBottomY + 20);
-        bgBadge.addColorStop(0, spec.badgeColors[0]);
-        bgBadge.addColorStop(0.55, spec.badgeColors[1]);
-        bgBadge.addColorStop(1, spec.badgeColors[2]);
-        ctx.fillStyle = bgBadge;
-        ctx.beginPath();
-        ctx.arc(cx, podiumBottomY, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fff8d6";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#163014";
-        ctx.font = "900 22px Cairo, sans-serif";
-        ctx.fillText(formatArabicNumber(spec.rank), cx, podiumBottomY + 1);
-      });
-
-      // Streaks Section Banner
-      const bannerY = 868;
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(60, bannerY);
-      ctx.lineTo(148, bannerY);
-      ctx.moveTo(width - 60, bannerY);
-      ctx.lineTo(width - 148, bannerY);
-      ctx.stroke();
-
-      ctx.fillStyle = theme.frameBg;
-      roundRectPath(ctx, 148, bannerY - 24, width - 296, 48, 14);
-      ctx.fill();
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      drawDiamond(ctx, 170, bannerY, 6, theme.diamondColor);
-      drawDiamond(ctx, width - 170, bannerY, 6, theme.diamondColor);
-
-      ctx.fillStyle = theme.bannerText;
-      ctx.font = "800 24px Cairo, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(dailyData.streaksTitle || DEFAULT_DAILY_DATA.streaksTitle, width / 2, bannerY + 1, width - 350);
-
-      ctx.fillStyle = theme.textPrimary;
-      ctx.font = "700 22px Cairo, sans-serif";
-      ctx.fillText(dailyData.streaksSubtitle || DEFAULT_DAILY_DATA.streaksSubtitle, width / 2, bannerY + 44);
-
-      // Streaks Card
-      const cardX = 132;
-      const cardW = width - 264;
-      const sg = ctx.createLinearGradient(0, streaksCardY, 0, streaksCardY + streaksCardH);
-      sg.addColorStop(0, theme.cardTop);
-      sg.addColorStop(1, theme.cardBot);
-      ctx.fillStyle = sg;
-      roundRectPath(ctx, cardX, streaksCardY, cardW, streaksCardH, 20);
-      ctx.fill();
-      ctx.strokeStyle = theme.accentMain;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      streaks.forEach((row, idx) => {
-        const ry = streaksCardY + idx * rowH;
-        if (idx > 0) {
+      // Helper to draw a streak row inside a container
+      const drawStreakRowItem = (row, x, y, w, h, withDivider) => {
+        if (withDivider) {
           ctx.strokeStyle = theme.divider;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.moveTo(cardX + 18, ry);
-          ctx.lineTo(cardX + cardW - 18, ry);
+          ctx.moveTo(x + 18, y);
+          ctx.lineTo(x + w - 18, y);
           ctx.stroke();
         }
-
-        const midY = ry + rowH / 2;
+        const midY = y + h / 2;
+        drawCanvasRosette(ctx, x + w - 32, midY, 11, theme);
         ctx.fillStyle = theme.textPrimary;
-        ctx.font = "800 26px Cairo, sans-serif";
+        ctx.font = "800 25px Cairo, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(row.name || "", cardX + cardW - 28, midY + 1, cardW - 220);
+        ctx.fillText(row.name || "", x + w - 54, midY + 1, w - 225);
 
-        const pillW = 138;
+        const pillW = 132;
         const pillH = 36;
-        const pillX = cardX + 24;
+        const pillX = x + 20;
         const pillY = midY - pillH / 2;
-        const pGrad = ctx.createLinearGradient(0, pillY, 0, pillY + pillH);
-        pGrad.addColorStop(0, theme.pillStops[0]);
-        pGrad.addColorStop(0.5, theme.pillStops[1]);
-        pGrad.addColorStop(1, theme.pillStops[2]);
-        ctx.fillStyle = pGrad;
+        ctx.fillStyle = makePillGrad(ctx, pillY, pillH, theme);
         roundRectPath(ctx, pillX, pillY, pillW, pillH, 18);
         ctx.fill();
         ctx.strokeStyle = theme.pillBorder;
@@ -1672,15 +1934,237 @@
         ctx.stroke();
 
         ctx.fillStyle = theme.pillText;
-        ctx.font = "900 21px Cairo, sans-serif";
+        ctx.font = "900 20px Cairo, sans-serif";
         ctx.textAlign = "center";
         const label = row.daysText || formatStreakDays(row.days);
         ctx.fillText(label, pillX + pillW / 2, midY + 1);
-      });
+      };
+
+      // 3. Body Variants (Podium + Streaks)
+      if (pos === "p3") {
+        // 2-Column Bento: Right = Podium Stack, Left = Streaks Card
+        const rightColX = 552;
+        const leftColX = 60;
+        const colW = 468;
+
+        ctx.fillStyle = makePillGrad(ctx, bodyStartY, 50, theme);
+        roundRectPath(ctx, rightColX + 64, bodyStartY, colW - 128, 50, 25);
+        ctx.fill();
+        ctx.fillStyle = theme.pillText;
+        ctx.textAlign = "center";
+        ctx.font = "900 28px Cairo, sans-serif";
+        ctx.fillText(dailyData.podiumTitle || "متصدرو الجولة", rightColX + colW / 2, bodyStartY + 26);
+
+        drawHorizontalMedalCard(1, rightColX, bodyStartY + 70, colW, 102);
+        drawHorizontalMedalCard(2, rightColX, bodyStartY + 186, colW, 92);
+        drawHorizontalMedalCard(3, rightColX, bodyStartY + 292, colW, 92);
+
+        // Left column: Streaks banner + card
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, leftColX, bodyStartY, colW, 50, 14);
+        ctx.fill();
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = theme.bannerText;
+        ctx.font = "800 20px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dailyData.streaksTitle || DEFAULT_DAILY_DATA.streaksTitle, leftColX + colW / 2, bodyStartY + 26, colW - 36);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "700 19px Cairo, sans-serif";
+        ctx.fillText(dailyData.streaksSubtitle || DEFAULT_DAILY_DATA.streaksSubtitle, leftColX + colW / 2, bodyStartY + 74, colW - 20);
+
+        const sCardY = bodyStartY + 98;
+        const sCardH = streaksCount * rowH;
+        const sg = ctx.createLinearGradient(0, sCardY, 0, sCardY + sCardH);
+        sg.addColorStop(0, theme.cardTop);
+        sg.addColorStop(1, theme.cardBot);
+        ctx.fillStyle = sg;
+        roundRectPath(ctx, leftColX, sCardY, colW, sCardH, 20);
+        ctx.fill();
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        streaks.forEach((row, idx) => {
+          drawStreakRowItem(row, leftColX, sCardY + idx * rowH, colW, rowH, idx > 0);
+        });
+      } else if (pos === "p2") {
+        // Horizontal Podium (#1 full width, #2 & #3 side-by-side) + 2-column streak chips
+        ctx.fillStyle = makePillGrad(ctx, bodyStartY, 50, theme);
+        roundRectPath(ctx, 360, bodyStartY, 360, 50, 25);
+        ctx.fill();
+        ctx.fillStyle = theme.pillText;
+        ctx.textAlign = "center";
+        ctx.font = "900 28px Cairo, sans-serif";
+        ctx.fillText(dailyData.podiumTitle || "متصدرو الجولة", width / 2, bodyStartY + 26);
+
+        drawHorizontalMedalCard(1, 60, bodyStartY + 68, 960, 94);
+        drawHorizontalMedalCard(2, 552, bodyStartY + 176, 468, 86);
+        drawHorizontalMedalCard(3, 60, bodyStartY + 176, 468, 86);
+
+        const bannerY = bodyStartY + 302;
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, 148, bannerY - 24, width - 296, 48, 14);
+        ctx.fill();
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = theme.bannerText;
+        ctx.font = "800 24px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dailyData.streaksTitle || DEFAULT_DAILY_DATA.streaksTitle, width / 2, bannerY + 1, width - 340);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "700 21px Cairo, sans-serif";
+        ctx.fillText(dailyData.streaksSubtitle || DEFAULT_DAILY_DATA.streaksSubtitle, width / 2, bannerY + 42);
+
+        const chipsStartY = bannerY + 68;
+        streaks.forEach((row, idx) => {
+          const isRight = idx % 2 === 0;
+          const rIdx = Math.floor(idx / 2);
+          const cx = isRight ? 552 : 60;
+          const cy = chipsStartY + rIdx * 70;
+          ctx.fillStyle = theme.rowBg;
+          roundRectPath(ctx, cx, cy, 468, 58, 16);
+          ctx.fill();
+          ctx.strokeStyle = theme.cardBorder;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          drawStreakRowItem(row, cx, cy, 468, 58, false);
+        });
+      } else {
+        // Classic, P1, P4: 3-Column Podium with I3 Ribbon Medals + Full Streaks Card
+        const podHeaderY = bodyStartY;
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, podHeaderY + 25);
+        ctx.lineTo(350, podHeaderY + 25);
+        ctx.moveTo(width - 60, podHeaderY + 25);
+        ctx.lineTo(width - 350, podHeaderY + 25);
+        ctx.stroke();
+
+        ctx.fillStyle = makePillGrad(ctx, podHeaderY, 50, theme);
+        roundRectPath(ctx, 360, podHeaderY, 360, 50, 25);
+        ctx.fill();
+        ctx.strokeStyle = theme.pillBorder;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = theme.pillText;
+        ctx.textAlign = "center";
+        ctx.font = "900 30px Cairo, sans-serif";
+        ctx.fillText(dailyData.podiumTitle || "متصدرو الجولة", width / 2, podHeaderY + 26);
+
+        const podiumBottomY = podHeaderY + 236;
+        const podiumSpecs = [
+          { rank: 3, x: width - 60 - 278, w: 278, h: 130, ...theme.podium[3], badgeColors: ["#f3bd8d", "#c97f46", "#8e4f20"] },
+          { rank: 1, x: (width - 344) / 2, w: 344, h: 162, ...theme.podium[1], badgeColors: ["#fff1aa", "#e5b73b", "#b58016"] },
+          { rank: 2, x: 60, w: 278, h: 130, ...theme.podium[2], badgeColors: ["#ffffff", "#c8d3d9", "#8d9aa2"] },
+        ];
+
+        podiumSpecs.forEach((spec) => {
+          const entry = byRank.get(spec.rank);
+          if (!entry) return;
+          const y = podiumBottomY - spec.h;
+          const cx = spec.x + spec.w / 2;
+
+          const pg = ctx.createLinearGradient(0, y, 0, y + spec.h);
+          pg.addColorStop(0, spec.topBg);
+          pg.addColorStop(1, spec.botBg);
+          ctx.fillStyle = pg;
+          roundRectPath(ctx, spec.x, y, spec.w, spec.h, 22);
+          ctx.fill();
+          ctx.strokeStyle = spec.border;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // I3 Royal Ribbon Medal perched on top of podium card
+          drawCanvasRibbonMedal(ctx, cx, y - 10, spec.rank, spec.rank === 1 ? 1.08 : 0.92, true);
+
+          if (spec.rank === 1) {
+            drawCanvasLaurel(ctx, cx + 124, y + spec.h / 2 - 4, "right", 0.56);
+            drawCanvasLaurel(ctx, cx - 124, y + spec.h / 2 - 4, "left", 0.56);
+          }
+
+          ctx.fillStyle = theme.textPrimary;
+          ctx.font = spec.rank === 1 ? "800 32px Cairo, sans-serif" : "800 28px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(entry.name || "", cx, y + (spec.rank === 1 ? 58 : 48), spec.w - (spec.rank === 1 ? 86 : 30));
+
+          ctx.fillStyle = spec.scoreColor;
+          ctx.font = spec.rank === 1 ? "900 38px Cairo, sans-serif" : "900 32px Cairo, sans-serif";
+          ctx.fillText(formatArabicNumber(entry.total), cx, y + (spec.rank === 1 ? 108 : 92));
+
+          const bgBadge = ctx.createLinearGradient(0, podiumBottomY - 20, 0, podiumBottomY + 20);
+          bgBadge.addColorStop(0, spec.badgeColors[0]);
+          bgBadge.addColorStop(0.55, spec.badgeColors[1]);
+          bgBadge.addColorStop(1, spec.badgeColors[2]);
+          ctx.fillStyle = bgBadge;
+          ctx.beginPath();
+          ctx.arc(cx, podiumBottomY, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fff8d6";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#163014";
+          ctx.font = "900 22px Cairo, sans-serif";
+          ctx.fillText(formatArabicNumber(spec.rank), cx, podiumBottomY + 1);
+        });
+
+        const bannerY = podiumBottomY + 46;
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, bannerY);
+        ctx.lineTo(148, bannerY);
+        ctx.moveTo(width - 60, bannerY);
+        ctx.lineTo(width - 148, bannerY);
+        ctx.stroke();
+
+        ctx.fillStyle = theme.frameBg;
+        roundRectPath(ctx, 148, bannerY - 24, width - 296, 48, 14);
+        ctx.fill();
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawDiamond(ctx, 170, bannerY, 6, theme.diamondColor);
+        drawDiamond(ctx, width - 170, bannerY, 6, theme.diamondColor);
+
+        ctx.fillStyle = theme.bannerText;
+        ctx.font = "800 24px Cairo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dailyData.streaksTitle || DEFAULT_DAILY_DATA.streaksTitle, width / 2, bannerY + 1, width - 350);
+
+        ctx.fillStyle = theme.textPrimary;
+        ctx.font = "700 22px Cairo, sans-serif";
+        ctx.fillText(dailyData.streaksSubtitle || DEFAULT_DAILY_DATA.streaksSubtitle, width / 2, bannerY + 44);
+
+        const streaksCardY = bannerY + 68;
+        const streaksCardH = streaksCount * rowH;
+        const cardX = 132;
+        const cardW = width - 264;
+        const sg = ctx.createLinearGradient(0, streaksCardY, 0, streaksCardY + streaksCardH);
+        sg.addColorStop(0, theme.cardTop);
+        sg.addColorStop(1, theme.cardBot);
+        ctx.fillStyle = sg;
+        roundRectPath(ctx, cardX, streaksCardY, cardW, streaksCardH, 20);
+        ctx.fill();
+        ctx.strokeStyle = theme.accentMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        streaks.forEach((row, idx) => {
+          drawStreakRowItem(row, cardX, streaksCardY + idx * rowH, cardW, rowH, idx > 0);
+        });
+      }
 
       drawBottomMosqueAndPalms(ctx, width, height, theme);
       const dateSuffix = dailyData.date || new Date().toISOString().slice(0, 10);
-      downloadCanvasPng(canvas, `salo-daily-${activeTheme}-${dateSuffix}.png`);
+      downloadCanvasPng(canvas, `salo-daily-${pos}-${activeTheme}-${dateSuffix}.png`);
     } finally {
       els.exportPngBtn.disabled = false;
     }
@@ -1722,6 +2206,9 @@
   function applyImportedData(parsed, sourceName = "JSON") {
     if (parsed && typeof parsed.theme === "string" && Object.prototype.hasOwnProperty.call(THEMES, parsed.theme)) {
       setActiveTheme(parsed.theme);
+    }
+    if (parsed && typeof parsed.position === "string" && VALID_POSITIONS.has(parsed.position)) {
+      setActivePosition(parsed.position);
     }
 
     if (isDailyPayload(parsed)) {
@@ -1841,17 +2328,27 @@
     const initialTemplate = params.get("template") === "daily" ? "daily" : "weekly";
     setActiveTemplate(initialTemplate);
 
+    let savedPos = "classic";
     let savedTheme = "emerald";
     try {
+      savedPos = localStorage.getItem("salo-position") || "classic";
       savedTheme = localStorage.getItem("salo-theme") || "emerald";
     } catch (_) {
       // Ignore storage errors
     }
+    const queryPos = params.get("position");
     const queryTheme = params.get("theme");
+    setActivePosition(queryPos || savedPos, Boolean(queryPos));
     setActiveTheme(queryTheme || savedTheme, Boolean(queryTheme));
 
     els.tabWeekly?.addEventListener("click", () => setActiveTemplate("weekly"));
     els.tabDaily?.addEventListener("click", () => setActiveTemplate("daily"));
+    els.positionSwitcher?.addEventListener("click", (e) => {
+      const chip = e.target.closest(".pos-chip");
+      if (chip?.dataset.position) {
+        setActivePosition(chip.dataset.position);
+      }
+    });
     els.themeSwitcher?.addEventListener("click", (e) => {
       const chip = e.target.closest(".theme-chip");
       if (chip?.dataset.theme) {

@@ -5,7 +5,11 @@
 ## Templates & How to Use
 
 1. Open the live app at `https://mahmoudmabrok.github.io/salo/` (or `https://mahmoudmabrok.github.io/salo/?template=daily` to open Template 2 directly).
-2. Switch between **الجولة الأسبوعية** (Weekly) and **الإحصائيات اليومية** (Daily) using the top tabs, and choose any of the 4 color themes (**زمردي** `emerald`, **كحلي ملكي** `midnight`, **كريمي فاخر** `ivory`, **عنابي ذهبي** `burgundy`) via the theme bar, `?theme=<id>` URL query param, or optional `"theme": "<id>"` field inside JSON.
+2. Switch between:
+   - **Templates:** **الجولة الأسبوعية** (`weekly`) and **الإحصائيات اليومية** (`daily`)
+   - **Element Positions (`?position=<id>` or `"position"` in JSON):** **كلاسيكي** (`classic`), **هيدر مقسوم** (`p1`), **منصة أفقية** (`p2`), **شبكي مزدوج** (`p3`), and **شعار عائم** (`p4`)
+   - **Color Themes (`?theme=<id>` or `"theme"` in JSON):** **زمردي** (`emerald`), **كحلي ملكي** (`midnight`), **كريمي فاخر** (`ivory`), and **عنابي ذهبي** (`burgundy`)
+   - **Icons:** Uses the **Royal Ribbon Medals (`I3`)** icon set (1st/2nd/3rd hanging ribbon medals, royal crown, hilal calendar, and golden rosette seals).
 3. Supply any supported JSON payload using:
    - **لصق JSON** button: reads JSON from the clipboard (or opens a paste textarea with `Ctrl+Enter` / `Cmd+Enter` support if direct clipboard access is unavailable).
    - **Global paste** (`Ctrl+V` / `Cmd+V`): pasting any text starting with `{` or `[` anywhere on the page imports it and switches automatically to the matching template.

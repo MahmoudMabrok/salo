@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
-<body data-theme="emerald">
+<body data-theme="emerald" data-position="classic">
   <div id="poster-shell" class="poster-shell">
     <!-- Decorative Islamic pattern & glow -->
     <div class="bg-pattern" aria-hidden="true"></div>
@@ -61,12 +61,20 @@
     </svg>
 
     <main class="poster-container">
-      <!-- Top Controls: Template + Color Theme Switchers -->
+      <!-- Top Controls: Template + Position + Color Theme Switchers -->
       <div class="top-controls">
         <nav class="template-switcher" role="tablist" aria-label="اختيار القالب">
           <button id="tab-weekly" type="button" class="template-tab is-active" role="tab" aria-selected="true" data-template="weekly">الجولة الأسبوعية</button>
           <button id="tab-daily" type="button" class="template-tab" role="tab" aria-selected="false" data-template="daily">الإحصائيات اليومية</button>
         </nav>
+
+        <div id="position-switcher" class="position-switcher" role="radiogroup" aria-label="توزيع العناصر">
+          <button type="button" class="pos-chip is-active" role="radio" aria-checked="true" data-position="classic">كلاسيكي</button>
+          <button type="button" class="pos-chip" role="radio" aria-checked="false" data-position="p1">هيدر مقسوم</button>
+          <button type="button" class="pos-chip" role="radio" aria-checked="false" data-position="p2">منصة أفقية</button>
+          <button type="button" class="pos-chip" role="radio" aria-checked="false" data-position="p3">شبكي مزدوج</button>
+          <button type="button" class="pos-chip" role="radio" aria-checked="false" data-position="p4">شعار عائم</button>
+        </div>
 
         <div id="theme-switcher" class="theme-switcher" role="radiogroup" aria-label="اختيار النمط اللوني">
           <button type="button" class="theme-chip is-active" role="radio" aria-checked="true" data-theme="emerald">
@@ -90,85 +98,82 @@
 
       <!-- Template 1: Weekly Leaderboard -->
       <div id="template-weekly" class="template-view">
-        <!-- Header Emblem -->
-        <header class="hero-header">
-          <div class="app-emblem" aria-label="شعار صلوا عليه">
-            <img id="store-logo" class="emblem-img" src="assets/app-icon.png" alt="شعار صلّوا عليه" />
+        <div class="weekly-layout-grid">
+          <div class="weekly-top-panel">
+            <!-- Header Emblem -->
+            <header class="hero-header">
+              <div class="app-emblem" aria-label="شعار صلوا عليه">
+                <img id="store-logo" class="emblem-img" src="assets/app-icon.png" alt="شعار صلّوا عليه" />
+              </div>
+
+              <div class="weekly-title-group">
+                <h1 id="store-tagline" class="main-title">الجولة الأسبوعية</h1>
+
+                <div class="date-banner-wrap">
+                  <span class="wing-line" aria-hidden="true"></span>
+                  <div id="round-title" class="gold-pill date-pill">جولة الجمعة 20 نوفمبر</div>
+                  <span class="wing-line" aria-hidden="true"></span>
+                </div>
+              </div>
+            </header>
+
+            <!-- Summary Stat Cards (I3 Royal Icons) -->
+            <section class="stats-grid" aria-label="إحصائيات الجولة">
+              <article class="stat-card stat-prayers">
+                <div class="stat-icon-wrap" aria-hidden="true">
+                  <!-- I3 Royal Crown Crest -->
+                  <svg class="royal-stat-svg" viewBox="0 0 48 48">
+                    <path class="svg-icon-main" d="M8,36 L5,16 L17,25 L24,10 L31,25 L43,16 L40,36 Z" />
+                    <rect class="svg-icon-light" x="8" y="36" width="32" height="5" rx="2.5" />
+                    <circle class="svg-icon-light" cx="5" cy="13" r="3" />
+                    <circle class="svg-icon-light" cx="24" cy="7" r="3.5" />
+                    <circle class="svg-icon-light" cx="43" cy="13" r="3" />
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div id="total-prayers" class="stat-value">484,828</div>
+                  <div id="prayers-label" class="stat-label">صلاة على النبي ﷺ</div>
+                </div>
+              </article>
+
+              <article class="stat-card stat-lovers">
+                <div class="stat-icon-wrap" aria-hidden="true">
+                  <!-- I3 Royal Rosette Seal -->
+                  <svg class="royal-stat-svg" viewBox="0 0 48 48">
+                    <polygon class="svg-icon-main" points="24,4 29.5,10.2 38,9.4 39.2,17.8 45.5,23.5 40.4,30.2 42,38.6 33.6,40.2 28.4,45.8 24,39.6 19.6,45.8 14.4,40.2 6,38.6 7.6,30.2 2.5,23.5 8.8,17.8 10,9.4 18.5,10.2" />
+                    <circle class="svg-icon-dark" cx="24" cy="24.5" r="10.5" />
+                    <path class="svg-icon-light" d="M24,17 L26.2,21.6 L31.2,22.3 L27.6,25.8 L28.5,30.8 L24,28.4 L19.5,30.8 L20.4,25.8 L16.8,22.3 L21.8,21.6 Z" />
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div id="total-lovers" class="stat-value">176</div>
+                  <div id="lovers-label" class="stat-label">محب</div>
+                </div>
+              </article>
+            </section>
           </div>
 
-          <h1 id="store-tagline" class="main-title">الجولة الأسبوعية</h1>
+          <div class="weekly-main-panel">
+            <!-- Section Title -->
+            <section class="section-header-wrap">
+              <span class="wing-line" aria-hidden="true"></span>
+              <div class="gold-pill section-pill">
+                <span id="section-title">العشرة الأوائل</span>
+                <svg class="trophy-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" fill="currentColor" />
+                </svg>
+              </div>
+              <span class="wing-line" aria-hidden="true"></span>
+            </section>
 
-          <div class="date-banner-wrap">
-            <span class="wing-line" aria-hidden="true"></span>
-            <div id="round-title" class="gold-pill date-pill">جولة الجمعة 20 نوفمبر</div>
-            <span class="wing-line" aria-hidden="true"></span>
+            <!-- Leaderboard List -->
+            <section id="leaderboard-grid" class="leaderboard-grid" aria-label="قائمة العشرة الأوائل">
+              <!-- Populated dynamically by app.js -->
+            </section>
+
+            <p id="empty-state" class="empty-state" hidden>لا توجد بيانات للعرض.</p>
           </div>
-        </header>
-
-        <!-- Summary Stat Cards -->
-        <section class="stats-grid" aria-label="إحصائيات الجولة">
-          <article class="stat-card stat-prayers">
-            <div class="stat-icon-wrap" aria-hidden="true">
-              <!-- Tasbih SVG -->
-              <svg class="tasbih-svg" viewBox="0 0 80 80">
-                <circle class="svg-icon-main" cx="42" cy="14" r="4.5" />
-                <circle class="svg-icon-main" cx="53" cy="18" r="4.5" />
-                <circle class="svg-icon-main" cx="61" cy="27" r="4.5" />
-                <circle class="svg-icon-main" cx="63" cy="39" r="4.5" />
-                <circle class="svg-icon-main" cx="57" cy="50" r="4.5" />
-                <circle class="svg-icon-main" cx="47" cy="56" r="4.5" />
-                <circle class="svg-icon-main" cx="35" cy="55" r="4.5" />
-                <circle class="svg-icon-main" cx="26" cy="48" r="4.5" />
-                <circle class="svg-icon-main" cx="22" cy="36" r="4.5" />
-                <circle class="svg-icon-main" cx="25" cy="24" r="4.5" />
-                <circle class="svg-icon-main" cx="32" cy="16" r="4.5" />
-                <rect class="svg-icon-dark" x="18" y="55" width="7" height="12" rx="3" transform="rotate(35 21 61)" />
-                <path class="svg-icon-main" d="M16 64 L10 74 L20 71 Z" />
-              </svg>
-            </div>
-            <div class="stat-content">
-              <div id="total-prayers" class="stat-value">484,828</div>
-              <div id="prayers-label" class="stat-label">صلاة على النبي ﷺ</div>
-            </div>
-          </article>
-
-          <article class="stat-card stat-lovers">
-            <div class="stat-icon-wrap" aria-hidden="true">
-              <!-- People Group SVG -->
-              <svg class="people-svg" viewBox="0 0 80 64">
-                <circle class="svg-icon-dark" cx="22" cy="24" r="7" />
-                <path class="svg-icon-dark" d="M10 48 C10 38 34 38 34 48 Z" />
-                <circle class="svg-icon-dark" cx="58" cy="24" r="7" />
-                <path class="svg-icon-dark" d="M46 48 C46 38 70 38 70 48 Z" />
-                <circle class="svg-icon-light" cx="40" cy="19" r="9" />
-                <path class="svg-icon-light" d="M24 52 C24 38 56 38 56 52 Z" />
-              </svg>
-            </div>
-            <div class="stat-content">
-              <div id="total-lovers" class="stat-value">176</div>
-              <div id="lovers-label" class="stat-label">محب</div>
-            </div>
-          </article>
-        </section>
-
-        <!-- Section Title -->
-        <section class="section-header-wrap">
-          <span class="wing-line" aria-hidden="true"></span>
-          <div class="gold-pill section-pill">
-            <span id="section-title">العشرة الأوائل</span>
-            <svg class="trophy-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" fill="currentColor" />
-            </svg>
-          </div>
-          <span class="wing-line" aria-hidden="true"></span>
-        </section>
-
-        <!-- Leaderboard List -->
-        <section id="leaderboard-grid" class="leaderboard-grid" aria-label="قائمة العشرة الأوائل">
-          <!-- Populated dynamically by app.js -->
-        </section>
-
-        <p id="empty-state" class="empty-state" hidden>لا توجد بيانات للعرض.</p>
+        </div>
 
         <!-- Footer Congratulations Banner -->
         <footer class="footer-banner">
@@ -184,18 +189,20 @@
       <!-- Template 2: Daily Stats, Top 3 Podium & Streaks -->
       <div id="template-daily" class="template-view" hidden>
         <header class="daily-header">
-          <div class="app-emblem daily-emblem" aria-label="شعار صلوا عليه">
-            <img id="daily-logo" class="emblem-img" src="assets/app-icon.png" alt="شعار صلّوا عليه" />
-          </div>
-
-          <div class="daily-date-wrap">
-            <span class="wing-line" aria-hidden="true"></span>
-            <div class="daily-date-frame">
-              <span class="diamond-finial" aria-hidden="true"></span>
-              <span id="daily-date-title">إحصائيات يوم ٢٧ نوفمبر ٢٠٢٦</span>
-              <span class="diamond-finial" aria-hidden="true"></span>
+          <div class="daily-brand-box">
+            <div class="app-emblem daily-emblem" aria-label="شعار صلوا عليه">
+              <img id="daily-logo" class="emblem-img" src="assets/app-icon.png" alt="شعار صلّوا عليه" />
             </div>
-            <span class="wing-line" aria-hidden="true"></span>
+
+            <div class="daily-date-wrap">
+              <span class="wing-line" aria-hidden="true"></span>
+              <div class="daily-date-frame">
+                <span class="diamond-finial" aria-hidden="true"></span>
+                <span id="daily-date-title">إحصائيات يوم ٢٧ نوفمبر ٢٠٢٦</span>
+                <span class="diamond-finial" aria-hidden="true"></span>
+              </div>
+              <span class="wing-line" aria-hidden="true"></span>
+            </div>
           </div>
 
           <div class="daily-hero-wrap">
@@ -232,82 +239,96 @@
           </div>
         </header>
 
-        <!-- 3-Column Daily Stats Row (RTL: right=week, center=all-time, left=lovers) -->
+        <!-- 3-Column Daily Stats Row with I3 Royal Icons -->
         <section class="daily-stats-row" aria-label="ملخص الإحصائيات">
           <article class="daily-stat-card">
-            <svg class="daily-stat-icon" viewBox="0 0 36 36" aria-hidden="true">
-              <rect class="svg-stroke-light" x="5" y="7" width="26" height="24" rx="4" fill="none" stroke-width="2.2" />
-              <line class="svg-stroke-light" x1="5" y1="14" x2="31" y2="14" stroke-width="2" />
-              <line class="svg-stroke-main" x1="12" y1="4" x2="12" y2="9" stroke-width="2.4" stroke-linecap="round" />
-              <line class="svg-stroke-main" x1="24" y1="4" x2="24" y2="9" stroke-width="2.4" stroke-linecap="round" />
-              <rect class="svg-icon-main" x="10" y="18" width="4" height="4" rx="1" />
-              <rect class="svg-icon-main" x="16" y="18" width="4" height="4" rx="1" />
-              <rect class="svg-icon-main" x="22" y="18" width="4" height="4" rx="1" />
-              <rect class="svg-icon-main" x="10" y="24" width="4" height="4" rx="1" />
-              <rect class="svg-icon-main" x="16" y="24" width="4" height="4" rx="1" />
-            </svg>
-            <div id="daily-week-total" class="daily-stat-value">١٥٬٠٧٦</div>
-            <div id="daily-week-label" class="daily-stat-label">الأسبوع</div>
-          </article>
-
-          <article class="daily-stat-card">
-            <svg class="daily-stat-icon" viewBox="0 0 36 36" aria-hidden="true">
-              <rect class="svg-icon-dark" x="6" y="20" width="6" height="10" rx="1.5" />
-              <rect class="svg-icon-main" x="15" y="13" width="6" height="17" rx="1.5" />
-              <rect class="svg-icon-light" x="24" y="6" width="6" height="24" rx="1.5" />
-            </svg>
-            <div id="daily-alltime-total" class="daily-stat-value">١٣٬٢٠٤٬٨٧٠</div>
-            <div id="daily-alltime-label" class="daily-stat-label">الإجمالي</div>
-          </article>
-
-          <article class="daily-stat-card">
-            <svg class="daily-stat-icon" viewBox="0 0 40 34" aria-hidden="true">
-              <circle class="svg-icon-dark" cx="11" cy="13" r="4" />
-              <path class="svg-icon-dark" d="M4 27 C4 21 18 21 18 27 Z" />
-              <circle class="svg-icon-dark" cx="29" cy="13" r="4" />
-              <path class="svg-icon-dark" d="M22 27 C22 21 36 21 36 27 Z" />
-              <circle class="svg-icon-light" cx="20" cy="10" r="5" />
-              <path class="svg-icon-light" d="M11 29 C11 21 29 21 29 29 Z" />
-            </svg>
-            <div id="daily-lovers-total" class="daily-stat-value">٥١</div>
-            <div id="daily-lovers-label" class="daily-stat-label">محب من ٦ دول</div>
-          </article>
-        </section>
-
-        <!-- Podium Section Header -->
-        <section class="section-header-wrap daily-podium-header">
-          <span class="wing-line" aria-hidden="true"></span>
-          <div class="gold-pill section-pill">
-            <span id="daily-podium-title">متصدرو الجولة</span>
-            <svg class="trophy-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" fill="currentColor" />
-            </svg>
-          </div>
-          <span class="wing-line" aria-hidden="true"></span>
-        </section>
-
-        <!-- Top 3 Podium -->
-        <section id="daily-podium-grid" class="daily-podium-grid" aria-label="متصدرو الجولة">
-          <!-- Populated dynamically by app.js -->
-        </section>
-
-        <!-- Streaks Section -->
-        <section class="daily-streaks-section">
-          <div class="daily-streaks-banner-wrap">
-            <span class="wing-line" aria-hidden="true"></span>
-            <div class="daily-streaks-banner">
-              <span class="diamond-finial" aria-hidden="true"></span>
-              <span id="daily-streaks-title">أهل الصلاة على النبي • المتنافسون في حب النبي ﷺ</span>
-              <span class="diamond-finial" aria-hidden="true"></span>
+            <div class="daily-stat-icon-wrap" aria-hidden="true">
+              <!-- I3 Hilal Calendar Icon -->
+              <svg class="daily-stat-icon" viewBox="0 0 36 36">
+                <rect class="svg-stroke-light" x="5" y="7" width="26" height="24" rx="4.5" fill="none" stroke-width="2.2" />
+                <line class="svg-stroke-main" x1="5" y1="13.5" x2="31" y2="13.5" stroke-width="2" />
+                <line class="svg-stroke-main" x1="12" y1="4" x2="12" y2="9" stroke-width="2.5" stroke-linecap="round" />
+                <line class="svg-stroke-main" x1="24" y1="4" x2="24" y2="9" stroke-width="2.5" stroke-linecap="round" />
+                <path class="svg-icon-main" d="M21.5,25.2 A4.8,4.8 0 0,1 16.5,17 A5.5,5.5 0 1,0 23.2,23.8 C22.7,24.4 22.1,24.9 21.5,25.2 Z" />
+              </svg>
             </div>
-            <span class="wing-line" aria-hidden="true"></span>
-          </div>
-          <div id="daily-streaks-subtitle" class="daily-streaks-subtitle">بحسب الأيام المتصلة للصلاة على النبي ﷺ</div>
+            <div class="daily-stat-text">
+              <div id="daily-week-total" class="daily-stat-value">١٥٬٠٧٦</div>
+              <div id="daily-week-label" class="daily-stat-label">الأسبوع</div>
+            </div>
+          </article>
 
-          <section id="daily-streaks-list" class="daily-streaks-card" aria-label="الأيام المتصلة">
-            <!-- Populated dynamically by app.js -->
-          </section>
+          <article class="daily-stat-card">
+            <div class="daily-stat-icon-wrap" aria-hidden="true">
+              <!-- I3 Royal Crown Icon -->
+              <svg class="daily-stat-icon" viewBox="0 0 36 36">
+                <path class="svg-icon-main" d="M6,27 L4,12 L13,19 L18,7 L23,19 L32,12 L30,27 Z" />
+                <rect class="svg-icon-light" x="6" y="27" width="24" height="4" rx="2" />
+                <circle class="svg-icon-light" cx="4" cy="10" r="2.2" />
+                <circle class="svg-icon-light" cx="18" cy="5" r="2.6" />
+                <circle class="svg-icon-light" cx="32" cy="10" r="2.2" />
+              </svg>
+            </div>
+            <div class="daily-stat-text">
+              <div id="daily-alltime-total" class="daily-stat-value">١٣٬٢٠٤٬٨٧٠</div>
+              <div id="daily-alltime-label" class="daily-stat-label">الإجمالي</div>
+            </div>
+          </article>
+
+          <article class="daily-stat-card">
+            <div class="daily-stat-icon-wrap" aria-hidden="true">
+              <!-- I3 Royal Rosette Seal Icon -->
+              <svg class="daily-stat-icon" viewBox="0 0 36 36">
+                <polygon class="svg-icon-main" points="18,3 22,7.8 28.5,7.2 29.4,13.5 34.2,17.8 30.3,22.8 31.5,29.1 25.2,30.3 21.3,34.5 18,29.8 14.7,34.5 10.8,30.3 4.5,29.1 5.7,22.8 1.8,17.8 6.6,13.5 7.5,7.2 14,7.8" />
+                <circle class="svg-icon-dark" cx="18" cy="18.5" r="7.5" />
+                <path class="svg-icon-light" d="M18,13 L19.6,16.4 L23.3,16.9 L20.6,19.5 L21.3,23.2 L18,21.4 L14.7,23.2 L15.4,19.5 L12.7,16.9 L16.4,16.4 Z" />
+              </svg>
+            </div>
+            <div class="daily-stat-text">
+              <div id="daily-lovers-total" class="daily-stat-value">٥١</div>
+              <div id="daily-lovers-label" class="daily-stat-label">محب من ٦ دول</div>
+            </div>
+          </article>
         </section>
+
+        <div class="daily-body-grid">
+          <div class="daily-podium-block">
+            <!-- Podium Section Header -->
+            <section class="section-header-wrap daily-podium-header">
+              <span class="wing-line" aria-hidden="true"></span>
+              <div class="gold-pill section-pill">
+                <span id="daily-podium-title">متصدرو الجولة</span>
+                <svg class="trophy-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" fill="currentColor" />
+                </svg>
+              </div>
+              <span class="wing-line" aria-hidden="true"></span>
+            </section>
+
+            <!-- Top 3 Podium -->
+            <section id="daily-podium-grid" class="daily-podium-grid" aria-label="متصدرو الجولة">
+              <!-- Populated dynamically by app.js -->
+            </section>
+          </div>
+
+          <!-- Streaks Section -->
+          <section class="daily-streaks-section">
+            <div class="daily-streaks-banner-wrap">
+              <span class="wing-line" aria-hidden="true"></span>
+              <div class="daily-streaks-banner">
+                <span class="diamond-finial" aria-hidden="true"></span>
+                <span id="daily-streaks-title">أهل الصلاة على النبي • المتنافسون في حب النبي ﷺ</span>
+                <span class="diamond-finial" aria-hidden="true"></span>
+              </div>
+              <span class="wing-line" aria-hidden="true"></span>
+            </div>
+            <div id="daily-streaks-subtitle" class="daily-streaks-subtitle">بحسب الأيام المتصلة للصلاة على النبي ﷺ</div>
+
+            <section id="daily-streaks-list" class="daily-streaks-card" aria-label="الأيام المتصلة">
+              <!-- Populated dynamically by app.js -->
+            </section>
+          </section>
+        </div>
       </div>
 
       <!-- Export & Import Action Bar -->
@@ -355,6 +376,6 @@
     </svg>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
